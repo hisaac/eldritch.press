@@ -21,18 +21,25 @@ description = "Write Pandoc Markdown to stdout"
 run = "pandoc --from=html --to=markdown --wrap=none"
 
 [test]
-description = "Test the publishing pipeline with fictional stories"
-run = "zsh scripts/test.zsh"
+description = "Run unit and integration tests"
+depends = ["test-unit", "test-integration"]
 
-[lint]
+[test-unit]
+description = "Run unit tests"
+run = "zsh scripts/test-unit.zsh"
+
+[test-integration]
+description = "Test the publishing pipeline with fictional stories"
+run = "zsh scripts/test-integration.zsh"
+
+[check]
+alias = ["chk", "lint"]
 description = "Check all project code and configuration with hk"
 run = "hk check --all"
 
-[check]
-depends = ["lint", "test"]
-
-[format]
-description = "Apply hk fixes across the project"
+[fix]
+alias = "format"
+description = "Run project formatters with hk"
 run = "hk fix --all"
 
 [upd]

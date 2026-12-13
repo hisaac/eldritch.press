@@ -20,3 +20,5 @@ jobs:
           bootstrap_args: --yes --update
       - run: mise run dist
       - run: mise run check
+      - run: mise run test-unit
+      - run: mise run test-integration
