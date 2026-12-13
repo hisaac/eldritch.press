@@ -87,6 +87,12 @@ main p + p {
 	}
 }
 
+.scene-break {
+	margin: 1.5em 0;
+	text-align: center;
+	break-after: avoid;
+}
+
 .line-block {
 	margin-block: 1em;
 	break-inside: avoid;

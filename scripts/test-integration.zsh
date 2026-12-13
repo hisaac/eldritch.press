@@ -18,7 +18,11 @@ published: 1910" > "$1/book.yaml"
 	print -r -- '"Wait..." she said---then *left*.
 
 > | First line
-> |     Second line' > "$1/${1:t}.md"
+> |     Second line
+
+* * *
+
+Another scene.' > "$1/${1:t}.md"
 }
 
 public="$tmp/test library"
@@ -42,6 +46,10 @@ key=writer/night
 contains "$gen/$key/web/index.html" '../../../../.dist/writer/night/ebook/night.epub'
 contains "$gen/$key/web/index.html" '“Wait…” she said—then <em>left</em>.'
 contains "$gen/$key/web/index.html" 'class="line-block"'
+for page in "$gen/$key/web/index.html" "$gen/$key/web/download/night.html"; do
+	contains "$page" 'role="separator"'
+	contains "$page" '∗ ∗ ∗'
+done
 contains "$gen/$key/web/index.html" '<html lang="fr">'
 contains "$gen/writer/apple/web/index.html" '<html lang="en">'
 contains "$gen/$key/web/download/night.html" '<style>'
@@ -56,6 +64,8 @@ cmp "$gen/$key/web/download/night.html" "$dist/$key/web/download/night.html"
 contains "$gen/$key/ebook/EPUB/nav.xhtml" 'epub:type="bodymatter"'
 contains "$gen/$key/ebook/EPUB/text/ch001.xhtml" '<em>edition</em>'
 contains "$gen/$key/ebook/EPUB/text/ch002.xhtml" 'class="line-block"'
+contains "$gen/$key/ebook/EPUB/text/ch002.xhtml" 'role="separator"'
+contains "$gen/$key/ebook/EPUB/text/ch002.xhtml" '∗ ∗ ∗'
 archive=$dist/$key/ebook/night.epub
 unzip -q "$archive" -d "$tmp/epub"
 diff -r "$gen/$key/ebook" "$tmp/epub"
