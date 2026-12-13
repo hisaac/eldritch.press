@@ -5,7 +5,7 @@ import subprocess
 
 import yaml
 
-from miskatron.commands import build, dist
+from miskatron.commands import dist, generate
 
 
 def main() -> None:
@@ -14,13 +14,15 @@ def main() -> None:
 	parser = argparse.ArgumentParser(prog="msk")
 	commands = parser.add_subparsers(dest="command", required=True)
 
-	build.configure(
+	generate.configure(
 		commands.add_parser(
-			"build", help="Build stories found recursively under a directory"
+			"generate", aliases=["build"], help="Generate reviewable story editions"
 		)
 	)
 	dist.configure(
-		commands.add_parser("dist", help="Build the complete distribution site")
+		commands.add_parser(
+			"dist", help="Generate a library and package its site and downloads"
+		)
 	)
 
 	args = parser.parse_args()

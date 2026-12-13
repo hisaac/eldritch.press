@@ -1,103 +1,128 @@
-"""Coordinate the catalog and its editions, from story discovery to replacing the output tree."""
+"""Generate reviewable editions and package them for distribution."""
 
+import shutil
+from contextlib import ExitStack
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from miskatron import render
 from miskatron import story as stories
 from miskatron.formats import epub, pdf, web
-from miskatron.story import Story
+from miskatron.library import Library
 
 
-def build_distribution() -> None:
-	"""Build the complete website and its downloadable editions in .dist/."""
-	folders = stories.discover_stories(Path("stories/source"))
-	build_site(folders, Path(".dist"), sources_only=False)
+def _replace_outputs(outputs: dict[Path, Path]) -> None:
+	"""Install staged files or directories, restoring earlier outputs if a move fails."""
+	with ExitStack() as rollback:
+		for staged, target in outputs.items():
+			target.parent.mkdir(parents=True, exist_ok=True)
+			if target.exists():
+				previous = staged.with_name(staged.name + ".previous")
+				target.rename(previous)
+				rollback.callback(previous.rename, target)
+			staged.rename(target)
+			rollback.callback(target.rename, staged)
+		rollback.pop_all()
 
 
-def build_site(folders: list[Path], output: Path, *, sources_only: bool) -> None:
-	"""Assemble the selected stories in a temporary directory, then replace the output tree."""
+def generate(
+	library: Library, folders: list[Path], *, distribute: bool = False
+) -> None:
+	"""Stage a preview and optionally package it before replacing either tree."""
+	# Keep renames on the library's filesystem, including for external libraries.
+	with TemporaryDirectory(dir=library.root) as tmp:
+		generated = Path(tmp) / "generated"
+		outputs = {generated: library.generated}
+		keys = generate_site(library, folders, generated)
 
-	if any(folder.is_relative_to(output.resolve()) for folder in folders):
-		raise ValueError(
-			f"Story sources must be outside the output directory: {output}"
-		)
-
-	with TemporaryDirectory() as tmp:
-		site = Path(tmp) / "site"
-		site.mkdir()
-		assemble_site(site, folders, sources_only=sources_only)
-
-		# Keep the previous site available to restore if the final move fails.
-		output.parent.mkdir(parents=True, exist_ok=True)
-		previous = Path(tmp) / "previous"
-		if output.exists():
-			output.move(previous)
-		try:
-			site.move(output)
-		except OSError:
-			if previous.exists():
-				previous.move(output)
-			raise
-	print(f"Wrote {output / 'index.html'}")
+		if distribute:
+			site = Path(tmp) / "dist"
+			package_site(library, generated, site, keys)
+			outputs[site] = library.dist
+		_replace_outputs(outputs)
+		for target in outputs.values():
+			print(f"Wrote {target / 'index.html'}")
 
 
-def assemble_site(site: Path, folders: list[Path], *, sources_only: bool) -> None:
-	"""Write the shared stylesheet, build each story, and link its browser page from the catalog."""
-	stylesheet = web.write_stylesheet(site)
+def generate_site(library: Library, folders: list[Path], generated: Path) -> list[Path]:
+	"""Render each story once and return its author/story path for packaging."""
+	stylesheet = web.write_stylesheet(generated)
 	entries = []
+	keys = []
 	for folder in folders:
-		story, page = build_story(
-			folder, site, sources_only=sources_only, stylesheet=stylesheet
+		story = stories.load_story(folder)
+		print(f"Generating {story.title} by {story.author}")
+		content = render.generate_html(story)
+		key = Path(folder.parent.name) / folder.name
+		keys.append(key)
+		root = generated / key
+		epub.write_contents(story, content, folder, root / "ebook")
+		pdf.write_print_source(story, content, root / "print")
+		page = web.write_story_page(
+			story,
+			folder,
+			root / "web",
+			content=content,
+			download_root=_download_root(library, key),
+			stylesheet_href=stylesheet.relative_to(
+				root / "web", walk_up=True
+			).as_posix(),
 		)
-		entries.append((story, page.relative_to(site).as_posix()))
+		entries.append((story, page.relative_to(generated).as_posix()))
+	web.write_catalog(generated, entries)
+	return keys
 
-	web.write_catalog(site, entries)
 
-
-def build_story(
-	story_dir: Path,
-	site: Path = Path(".dist"),
-	*,
-	sources_only: bool = False,
-	stylesheet: Path | None = None,
-) -> tuple[Story, Path]:
-	"""Build one story’s editions and return its metadata and browser page path.
-
-	With sources_only, keep an unpacked EPUB and Typst source for review.
-	A distribution build writes a packaged EPUB and both PDF sizes.
-	"""
-
-	story = stories.load_story(story_dir)
-
-	print(f"Loaded {story.title} by {story.author} ({story.published})")
-	print(f"Language: {story.language}")
-	print(f"Text length: {len(story.text)} characters")
-
-	root = site / story_dir.parent.name / story_dir.name
-	if stylesheet is None:
-		stylesheet = web.write_stylesheet(site)
-	stylesheet_href = stylesheet.relative_to(root / "web", walk_up=True).as_posix()
-
-	if sources_only:
-		with TemporaryDirectory() as tmp:
-			epub.build_epub(story, story_dir, Path(tmp), unpack_root=site)
-		pdf.write_print_source(story, root / "print")
-	else:
-		epub.build_epub(story, story_dir, site, unpack_root=None)
-		pdf.write_pdfs(story, root / "print", story_dir.name, pdf.PAPER_SIZES)
-
-	# Distribution pages link to sibling downloads. Preview pages link across to .dist/.
-	download_root = Path("..")
-	if sources_only:
-		download_root = (
-			Path("../../../../../.dist") / story_dir.parent.name / story_dir.name
-		)
-
-	page = web.write_story_page(
-		story,
-		story_dir,
-		root / "web",
-		download_root=download_root,
-		stylesheet_href=stylesheet_href,
+def _download_root(library: Library, key: Path) -> Path:
+	"""Compute links from the final preview location, independent of staging."""
+	return (library.dist / key).relative_to(
+		library.generated / key / "web", walk_up=True
 	)
-	return story, page
+
+
+def package_site(
+	library: Library, generated: Path, site: Path, keys: list[Path]
+) -> None:
+	"""Copy browser assets, package unpacked books, and compile the print sources."""
+	site.mkdir()
+	for name in ("index.html", "story.css"):
+		shutil.copyfile(generated / name, site / name)
+	for key in keys:
+		root = generated / key
+		target = site / key
+		web.copy_for_distribution(
+			root / "web", target / "web", _download_root(library, key)
+		)
+		epub.package(root / "ebook", target / "ebook" / f"{key.name}.epub")
+		pdf.write_pdfs(
+			root / "print/story.typ", target / "print", key.name, pdf.PAPER_SIZES
+		)
+
+
+def generate_download(
+	library: Library, folder: Path, edition: str, paper: str | None
+) -> None:
+	"""Generate a selected download without replacing the rest of the catalog."""
+	story = stories.load_story(folder)
+	content = render.generate_html(story)
+	key = Path(folder.parent.name) / folder.name
+	target = library.dist / key
+	with TemporaryDirectory(dir=library.root) as tmp:
+		if edition == "epub":
+			tree = Path(tmp) / "ebook"
+			archive = Path(tmp) / f"{folder.name}.epub"
+			epub.write_contents(story, content, folder, tree)
+			epub.package(tree, archive)
+			download = target / "ebook" / archive.name
+			_replace_outputs(
+				{tree: library.generated / key / "ebook", archive: download}
+			)
+			print(f"Wrote {download}")
+		else:
+			source = pdf.write_print_source(story, content, Path(tmp))
+			pdf.write_pdfs(
+				source,
+				target / "print",
+				folder.name,
+				(paper,) if paper else pdf.PAPER_SIZES,
+			)

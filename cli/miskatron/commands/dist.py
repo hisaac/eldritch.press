@@ -1,15 +1,25 @@
-"""Handle msk dist, which builds the complete site for GitHub Pages."""
+"""Build a complete library's site and downloads."""
 
 import argparse
+from pathlib import Path
 
-from miskatron import publish
+from miskatron import publish, story
+from miskatron.library import Library
 
 
 def configure(parser: argparse.ArgumentParser) -> None:
-	"""Attach the distribution handler to the subparser."""
+	parser.add_argument(
+		"directory",
+		type=Path,
+		nargs="?",
+		default=Path("stories"),
+		help="library root (default: stories)",
+	)
 	parser.set_defaults(run=run)
 
 
-def run(_args: argparse.Namespace) -> None:
-	"""Build the site and downloads from the full story collection under stories/source/."""
-	publish.build_distribution()
+def run(args: argparse.Namespace) -> None:
+	library = Library.from_path(args.directory)
+	if args.directory.resolve() != library.root:
+		raise ValueError("dist requires a library root")
+	publish.generate(library, story.discover_stories(library.source), distribute=True)

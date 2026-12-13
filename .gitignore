@@ -1,6 +1,13 @@
 .DS_Store
 .env
 
+# Temporary build files and generated distribution files
+.build/
+.dist/
+
+# Independently versioned library
+/private/
+
 # Python environments and caches
 *.egg-info/
 *.py[cod]
@@ -8,10 +15,6 @@
 .ruff_cache/
 .venv/
 __pycache__/
-
-# Temporary build files and generated distribution files
-/.build/
-/.dist/
 
 # Test coverage
 .coverage

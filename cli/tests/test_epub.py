@@ -18,11 +18,13 @@ def test_epub_build(tmp_path, monkeypatch):
 	)
 	(folder / "evening.md").write_text("> Voilà!\\\n> Après.\n\nBefore *dawn*, again.")
 	(folder / "editorial.md").write_text("An *edition* note.")
-	monkeypatch.setattr("sys.argv", ["msk", "build", "--format", "epub", str(folder)])
+	monkeypatch.setattr(
+		"sys.argv", ["msk", "generate", "--format", "epub", str(folder)]
+	)
 	cli.main()
 
 	root = Path("stories/generated/writer/evening/ebook")
-	archive = Path(".dist/writer/evening/ebook/evening.epub")
+	archive = Path("stories/.dist/writer/evening/ebook/evening.epub")
 	with ZipFile(archive) as package:
 		expected = {name: package.read(name) for name in package.namelist()}
 

@@ -15,13 +15,13 @@ def generate_html(story: Story) -> str:
 	return _markdown_to_html(story.text)
 
 
-def generate_typst_source(story: Story, source: Path) -> None:
+def generate_typst_source(story: Story, content: str, source: Path) -> None:
 	"""Write the Typst document that supplies the text and layout for both PDF sizes."""
 	with resources.as_file(
 		resources.files("miskatron.templates").joinpath("story.typst")
 	) as template:
 		pypandoc.convert_text(
-			generate_html(story),
+			content,
 			format="html",
 			to="typst",
 			outputfile=source,
@@ -37,7 +37,7 @@ def generate_typst_source(story: Story, source: Path) -> None:
 
 
 def generate_epub(
-	story: Story, output: Path, *, source_dir: Path, identifier: str
+	story: Story, content: str, output: Path, *, source_dir: Path, identifier: str
 ) -> None:
 	"""Write Pandoc’s EPUB with the edition notes, story body, and optional cover."""
 
@@ -47,7 +47,7 @@ def generate_epub(
 		notes += _markdown_to_html(editorial.read_text(encoding="utf-8"))
 
 	# EPUB navigation uses this heading ID to locate the start of the story.
-	body = f'<h1 id="story">{html.escape(story.title)}</h1>\n{generate_html(story)}'
+	body = f'<h1 id="story">{html.escape(story.title)}</h1>\n{content}'
 
 	cover = source_dir / "cover.png"
 	with resources.as_file(
