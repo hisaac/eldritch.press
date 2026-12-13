@@ -37,7 +37,7 @@ run = "pytest cli/tests"
 [test-import]
 alias = "ti"
 description = "Run the HTML import tests"
-run = "pytest --quiet --tb=short cli/tests/test_html_import.py cli/tests/test_import_html_command.py"
+run = "pytest --quiet --tb=short cli/tests/test_html_import.py"
 
 [run]
 run = "msk"
