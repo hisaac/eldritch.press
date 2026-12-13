@@ -1,0 +1,19 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+steps {
+	["mise"] = (Builtins.mise) {
+		glob = List("mise.toml", "mise-tasks.toml")
+	}
+	["zsh"] {
+		glob = "scripts/**/*.zsh"
+		check = "for script in {{files}}; do zsh -n \"$script\" || exit 1; done"
+	}
+	["stylua"] = (Builtins.stylua) {
+		glob = "scripts/lua/**/*.lua"
+	}
+	["prettier"] = (Builtins.prettier) {
+		glob = List("styles/*.css", ".github/workflows/*.yml")
+	}
+	["actionlint"] = Builtins.actionlint
+}

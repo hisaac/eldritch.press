@@ -24,7 +24,11 @@ Mise supplies Pandoc, Typst, yq, Node, and Prettier. Open `stories/.dist/index.h
 | `mise run dist` | Refresh those same files and build the complete site, packaged EPUBs, and A4/A5 PDFs in `stories/.dist/`. |
 | `mise run import-html story.html` | Print a Pandoc Markdown draft to stdout. |
 | `mise run test` | Publish fictional stories in temporary libraries and check the results. |
-| `mise run check` | Check Mise formatting and Zsh syntax and run the publishing tests. |
+| `mise run lint` | Check scripts, styles, workflows, and Mise configuration with hk. |
+| `mise run format` | Apply available hk fixes to those files. |
+| `mise run check` | Run linting and publishing tests. |
+
+To enable [hk](https://hk.jdx.dev/) for this clone, run `mise exec -- hk install --mise`. The pre-commit hook checks staged files and stages automatic fixes. Story sources and generated editions are outside the formatting rules.
 
 `build` and `build-private` remain aliases for the corresponding generation tasks. A distribution build stages the preview and the site in the chosen library and installs them after all formats succeed.
 

@@ -5,9 +5,13 @@ function Meta()
 		table.insert(books, pandoc.json.decode(line))
 	end
 	table.sort(books, function(a, b)
-		if a.author ~= b.author then return a.author < b.author end
+		if a.author ~= b.author then
+			return a.author < b.author
+		end
 		local left, right = pandoc.text.lower(a.title), pandoc.text.lower(b.title)
-		if left == right then return a.key < b.key end
+		if left == right then
+			return a.key < b.key
+		end
 		return left < right
 	end)
 
@@ -15,7 +19,7 @@ function Meta()
 	local author
 	for _, book in ipairs(books) do
 		if not author or author.name ~= book.author then
-			author = {name = book.author, stories = {}}
+			author = { name = book.author, stories = {} }
 			table.insert(authors, author)
 		end
 		table.insert(author.stories, {
@@ -24,5 +28,5 @@ function Meta()
 			year = tostring(math.tointeger(book.published)),
 		})
 	end
-	return {authors = authors, title = "Eldritch Press"}
+	return { authors = authors, title = "Eldritch Press" }
 end

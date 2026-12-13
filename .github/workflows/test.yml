@@ -19,4 +19,4 @@ jobs:
           bootstrap: true
           bootstrap_args: --yes --update
       - run: mise run dist
-      - run: mise run test
+      - run: mise run check

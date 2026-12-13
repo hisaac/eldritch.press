@@ -4,10 +4,12 @@
 function Pandoc(doc)
 	local book = pandoc.json.decode(os.getenv("BOOK"))
 	local lang = book.language
-	if lang == nil then lang = "en" end
+	if lang == nil then
+		lang = "en"
+	end
 	local function required(value, field)
 		assert(type(value) == "string" and value:match("%S"), field .. " must be a non-empty string")
-		return pandoc.MetaInlines({pandoc.Str(value)})
+		return pandoc.MetaInlines({ pandoc.Str(value) })
 	end
 	local title = required(book.title, "title")
 	doc.meta = pandoc.Meta({
@@ -18,12 +20,12 @@ function Pandoc(doc)
 	assert(type(book.published) == "number" and math.tointeger(book.published), "published must be an integer year")
 
 	if FORMAT == "typst" then
-		doc.meta["lang-literal"] = pandoc.MetaInlines({pandoc.RawInline("typst", pandoc.json.encode(lang))})
-		doc.meta["author-literal"] = pandoc.MetaInlines({pandoc.RawInline("typst", pandoc.json.encode(book.author))})
+		doc.meta["lang-literal"] = pandoc.MetaInlines({ pandoc.RawInline("typst", pandoc.json.encode(lang)) })
+		doc.meta["author-literal"] = pandoc.MetaInlines({ pandoc.RawInline("typst", pandoc.json.encode(book.author)) })
 	elseif FORMAT == "epub3" then
 		doc.meta.identifier = "https://eldritch.press/" .. book.key .. "/"
 		local front = pandoc.Blocks({
-			pandoc.Header(1, "About this edition", pandoc.Attr("editorial", {}, {["epub:type"]="frontmatter"})),
+			pandoc.Header(1, "About this edition", pandoc.Attr("editorial", {}, { ["epub:type"] = "frontmatter" })),
 			pandoc.Para("Originally published in " .. math.tointeger(book.published) .. "."),
 		})
 		local notes = pandoc.path.directory(PANDOC_STATE.input_files[1]) .. "/editorial.md"

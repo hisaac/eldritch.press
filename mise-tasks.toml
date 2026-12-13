@@ -25,13 +25,15 @@ description = "Test the publishing pipeline with fictional stories"
 run = "zsh scripts/test.zsh"
 
 [lint]
-run = ["mise fmt --check", "zsh -n scripts/publish.zsh", "zsh -n scripts/test.zsh"]
+description = "Check all project code and configuration with hk"
+run = "hk check --all"
 
 [check]
 depends = ["lint", "test"]
 
 [format]
-run = "mise fmt"
+description = "Apply hk fixes across the project"
+run = "hk fix --all"
 
 [upd]
 run = "mise upgrade"

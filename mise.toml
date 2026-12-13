@@ -1,7 +1,11 @@
 [tools]
+actionlint = "latest"
+hk = "latest"
 node = "latest"
 pandoc = "latest"
+pkl = "latest"
 prettier = "latest"
+stylua = "latest"
 typst = "latest"
 yq = "latest"
 
