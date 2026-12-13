@@ -12,16 +12,16 @@
 			<section>
 				<p>Eldritch Press is a small project by <a href="https://hisaac.net">Isaac Halvorson</a> to make short stories in the public domain more easily accessible. It is still very much a work in progress.</p>
 			</section>
-			{%- for author, stories in entries | groupby("0.author") -%}
+			$for(authors)$
 			<section>
-				<h2>{{ author }}</h2>
+				<h2>$authors.name$</h2>
 				<ul>
-					{%- for story, href in stories %}
-					<li><a href="{{ href }}">{{ story.title }}</a> (<time>{{ story.published }}</time>)</li>
-					{%- endfor %}
+					$for(authors.stories)$
+					<li><a href="$authors.stories.href$">$authors.stories.title$</a> (<time>$authors.stories.year$</time>)</li>
+					$endfor$
 				</ul>
 			</section>
-			{%- endfor -%}
+			$endfor$
 			<footer>
 				<p><a href="https://github.com/hisaac/eldritch.press">View on GitHub</a></p>
 			</footer>

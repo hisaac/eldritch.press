@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="$lang$">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>$pagetitle$</title>
+		<meta name="author" content="$author-meta$" />
+
+		$if(offline)$
+		<style>$offline$</style>
+		$else$
+		<link rel="stylesheet" href="../../../story.css" />
+		$endif$
+	</head>
+	<body>
+		$if(downloads)$
+		<header>
+			<nav aria-label="Story navigation">
+				<a href="../../../index.html">Eldritch Press</a>
+			</nav>
+			<p class="downloads">
+				Download this story: <a href="download/$slug$.html" download>html</a> · <a href="$downloads$/ebook/$slug$.epub" download>epub</a> · <a href="$downloads$/print/$slug$-a4.pdf" download>pdf (A4)</a> · <a href="$downloads$/print/$slug$-a5.pdf" download>pdf (A5)</a>
+			</p>
+			$if(cover)$
+			<img class="cover" src="cover.png" alt="Cover of $pagetitle$" />
+			$endif$
+		</header>
+		$endif$
+		<main>
+			<hgroup>
+				<h1>$title$</h1>
+				<p class="byline">by $author$</p>
+			</hgroup>
+			$body$
+		</main>
+	</body>
+</html>

@@ -1,10 +1,10 @@
 # First-pass HTML import
 
-Status: Proposed for review. This is an editorial import step, not part of `msk build`.
+Status: Superseded. The implemented `mise run import-html PATH` delegates conversion to Pandoc with `--from=html --to=markdown --wrap=none`. The custom parser and source-specific rules below were part of the original proposal. See the [README](../../README.md#importing-and-editing-stories) for current usage.
 
 ## Command
 
-Proposed interface: `msk import-html PATH` reads a UTF-8 HTML fragment and writes Markdown to stdout. It does not modify the input, create a sibling file, or publish anything. Keep the string-to-string conversion separate from CLI file handling.
+Proposed interface: `mise run import-html PATH` reads a UTF-8 HTML fragment and writes Markdown to stdout. It does not modify the input, create a sibling file, or publish anything. Keep the string-to-string conversion separate from CLI file handling.
 
 ## Conversion rules
 

@@ -8,32 +8,31 @@ Read [the handoff](docs/handoff.md) for current status and [the publishing desig
 
 ## Project Structure
 
-Miskatron publishes individual public-domain stories. Pandoc produces HTML, EPUB, and Typst source. Typst compiles A4 and A5 PDFs. Collections are out of scope.
+Mise and Zsh publish individual public-domain stories. Pandoc produces HTML, EPUB, and A4 and A5 PDFs using the Typst PDF engine. Collections are out of scope.
 
 - `stories/source/<author>/<story>/<story>.md`: authoritative story text.
 - `book.yaml` beside each story: title, author, integer publication year, and optional language (defaults to `en`).
-- `cli/miskatron/`: Python package. `cli.py` registers subcommands and handles exit status, `commands/` defines each subcommand’s arguments and handler, `publish.py` coordinates publication, and `story.py` discovers and loads sources. The `formats/` package contains `web.py`, `epub.py`, and `pdf.py` for the three editions. `render.py` owns Pandoc conversions.
-- `cli/tests/`: pytest tests using fictional data and temporary files.
-- `stories/generated/`: tracked web, unpacked EPUB, and print sources for review.
-- `stories/.dist/`: assembled website and downloadable EPUBs, deployed by GitHub Pages.
+- `scripts/publish.zsh` coordinates publishing. Pandoc Lua scripts in `scripts/lua/` handle book metadata, the catalog, and EPUB navigation. Templates and styles are in `templates/` and `styles/`.
+- `scripts/test.zsh` tests publishing with temporary fictional libraries.
+- `stories/generated/`: tracked web pages, standalone HTML, and unpacked EPUBs for review.
+- `stories/.dist/`: assembled website and downloadable HTML, EPUBs, and PDFs, deployed by GitHub Pages.
 - `reference/`: archived sources; preserve unless explicitly working on them.
 
 ## Development Commands
 
-Mise reads Python from `.python-version`; uv manages dependencies, `.venv`, and `cli/uv.lock`. The installed command is **`msk`**, despite older references to `misk`.
+Run commands from the repository root with Zsh installed.
 
-- `mise install` and `mise deps install`: install project tools and Python dependencies.
-- `mise run check`: lint, formatting, type checks, and tests.
-- `mise run test`: pytest.
-- `mise run format`: format Mise configuration and Python.
-- `mise run typecheck`: ty.
-- `mise exec -- msk generate stories/source/lovecraft-h-p/the-tomb/`: generate preview editions; run from the repository root.
+- `mise install`: install the publishing tools.
+- `mise run check`: Mise formatting, Zsh syntax checks, and publishing tests.
+- `mise run test`: run the publishing tests.
+- `mise run generate`: refresh the tracked public previews. A directory argument restricts and replaces the preview catalog.
+- `mise run dist`: generate and package the entire public library.
 
-`clean` deletes generated/build output. `nuke` also deletes Git-ignored files, including `.venv` and `.env`; do not run either as routine verification.
+`clean` deletes generated/build output. `nuke` also deletes Git-ignored files, including `.env`; do not run either as routine verification.
 
 ## Style and Verification
 
-Follow `.editorconfig`: UTF-8, LF, tabs, final newline, no trailing whitespace. Ruff handles Python formatting and linting, including import sorting. Use lowercase hyphenated story paths. Preserve wording, punctuation, and semantic Markdown structure.
+Follow `.editorconfig`: UTF-8, LF, tabs, final newline, no trailing whitespace. Use lowercase hyphenated story paths. Preserve wording, punctuation, and semantic Markdown structure.
 
 Keep story loading independent of output formats. Generated publications must be reproducible from sources; fix generators rather than hand-editing output. Test meaningful behavior with fake data, including text and inline-whitespace preservation. Run relevant checks before claiming completion.
 
