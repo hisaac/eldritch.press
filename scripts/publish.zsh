@@ -235,4 +235,6 @@ cleanup() {
 	rm -rf -- "$work"
 }
 
-main "$@"
+if [[ $ZSH_EVAL_CONTEXT == toplevel ]]; then
+	main "$@"
+fi

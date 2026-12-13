@@ -2,7 +2,7 @@
 
 ## Current publishing layout
 
-Use `mise bootstrap`, then `mise run check` and `mise run dist`. The active publisher is `scripts/publish.zsh` with Pandoc templates in `templates/`, CSS in `styles/`, and Lua helpers in `scripts/lua/`. Pandoc reads the Markdown directly for each format. PDFs use `--pdf-engine=typst` without a tracked Typst intermediate. `mise run generate` refreshes tracked HTML and unpacked EPUBs. `mise run dist` also produces the complete downloadable site under `stories/.dist/`. The private tasks operate on the separate ignored `private/` library. Import with `mise run import-html PATH`. See the [README](../README.md) for the current commands.
+Use `mise bootstrap`, then `mise run check`, `mise run test`, and `mise run dist`. The active publisher is `scripts/publish.zsh` with Pandoc templates in `templates/`, CSS in `styles/`, and Lua helpers in `scripts/lua/`. Pandoc reads the Markdown directly for each format. PDFs use `--pdf-engine=typst` without a tracked Typst intermediate. `mise run generate` refreshes tracked HTML and unpacked EPUBs. `mise run dist` also produces the complete downloadable site under `stories/.dist/`. The private tasks operate on the separate ignored `private/` library. Import with `mise run import-html PATH`. See the [README](../README.md) for the current commands.
 
 ## Working With the User
 

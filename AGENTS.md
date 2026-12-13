@@ -13,7 +13,7 @@ Mise and Zsh publish individual public-domain stories. Pandoc produces HTML, EPU
 - `stories/source/<author>/<story>/<story>.md`: authoritative story text.
 - `book.yaml` beside each story: title, author, integer publication year, and optional language (defaults to `en`).
 - `scripts/publish.zsh` coordinates publishing. Pandoc Lua scripts in `scripts/lua/` handle book metadata, the catalog, and EPUB navigation. Templates and styles are in `templates/` and `styles/`.
-- `scripts/test.zsh` tests publishing with temporary fictional libraries.
+- `scripts/test-integration.zsh` tests publishing with temporary fictional libraries.
 - `stories/generated/`: tracked web pages, standalone HTML, and unpacked EPUBs for review.
 - `stories/.dist/`: assembled website and downloadable HTML, EPUBs, and PDFs, deployed by GitHub Pages.
 - `reference/`: archived sources; preserve unless explicitly working on them.
@@ -23,8 +23,11 @@ Mise and Zsh publish individual public-domain stories. Pandoc produces HTML, EPU
 Run commands from the repository root with Mise installed.
 
 - `mise bootstrap`: install Zsh and the publishing tools.
-- `mise run check`: Mise formatting, Zsh syntax checks, and publishing tests.
-- `mise run test`: run the publishing tests.
+- `mise run test` runs both suites.
+- `mise run test-unit` runs `scripts/test-unit.zsh`.
+- `mise run test-integration` runs publishing tests.
+- `mise run check` (aliases `chk` and `lint`) runs linters with hk.
+- `mise run fix` (alias `format`) runs formatters with hk.
 - `mise run generate`: refresh the tracked public previews. A directory argument restricts and replaces the preview catalog.
 - `mise run dist`: generate and package the entire public library.
 

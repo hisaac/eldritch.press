@@ -8,7 +8,7 @@ for i, entry in ipairs(entries) do
 		local nav = entry:contents()
 		local href = assert(nav:match('href="([^"]+#story)"'), "Missing EPUB story link")
 		local item = '<li><a href="' .. href .. '" epub:type="bodymatter">Start of story</a></li>'
-		local updated, count = nav:gsub('(<nav [^>]*epub:type="landmarks".-)(</ol>)', '%1  ' .. item .. '\n  %2', 1)
+		local updated, count = nav:gsub('(<nav [^>]*epub:type="landmarks".-)(</ol>)', "%1  " .. item .. "\n  %2", 1)
 		assert(count == 1, "Missing EPUB landmarks")
 		entries[i] = pandoc.zip.Entry(entry.path, updated, entry.modtime)
 		found = true
@@ -16,5 +16,9 @@ for i, entry in ipairs(entries) do
 end
 assert(found, "Missing EPUB navigation")
 local book = pandoc.zip.Archive(entries)
-pandoc.system.with_working_directory(tree, function() book:extract() end)
-if output then pandoc.system.write_file(output, book:bytestring()) end
+pandoc.system.with_working_directory(tree, function()
+	book:extract()
+end)
+if output then
+	pandoc.system.write_file(output, book:bytestring())
+end
