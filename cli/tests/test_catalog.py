@@ -64,6 +64,13 @@ def test_catalog_links_to_built_stories(tmp_path, monkeypatch):
 		locations.append(writer.index(f'<a href="{href}">{title}</a>'))
 		page = (output / href).read_text()
 		preview = (Path("stories/generated") / href).read_text()
+		download = f"download/{slug}.html"
+		for html in (preview, page):
+			assert f'href="{download}" download>html</a>' in html
+		path = Path(href).parent / download
+		assert (Path("stories/generated") / path).read_bytes() == (
+			output / path
+		).read_bytes()
 		for asset in (
 			f"ebook/{slug}.epub",
 			f"print/{slug}-a4.pdf",
@@ -109,6 +116,18 @@ def test_story_cover_is_copied_and_removed_when_source_is_removed(
 	assert 'alt="Cover of Evening"' in html
 	assert html.index('src="cover.png"') < html.index("Story text.")
 	assert (page.parent / "cover.png").read_bytes() == cover.read_bytes()
+
+	offline = (page.parent / "download/evening.html").read_text()
+	assert "<style>" in offline and "max-width:" in offline
+	assert "<h1>Evening</h1>" in offline and "by A. Writer" in offline
+	assert "<header>" not in offline
+	assert html.split("<main>")[1] == offline.split("<main>")[1]
+	assert (
+		html.index("</header>") < html.index("<main>") < html.index("<h1>Evening</h1>")
+	)
+	assert "Story text." in offline
+	for external in ("<link", "<nav", "src=", "download>", "<script"):
+		assert external not in offline
 
 	cover.unlink()
 	cli.main()

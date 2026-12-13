@@ -22,6 +22,7 @@ def render_web_page(
 	story: Story,
 	*,
 	content: str,
+	html_href: str,
 	stylesheet_href: str = "story.css",
 	epub_href: str = "",
 	pdf_links: list[tuple[str, str]] | None = None,
@@ -31,8 +32,10 @@ def render_web_page(
 	template = environment.get_template("story.html")
 	html = template.render(
 		story=story,
+		standalone=False,
 		stylesheet_href=stylesheet_href,
 		has_cover=has_cover,
+		html_href=html_href,
 		epub_href=epub_href,
 		pdf_links=pdf_links or [],
 		content=content,
@@ -79,12 +82,25 @@ def write_story_page(
 	download_root: Path,
 	stylesheet_href: str,
 ) -> Path:
-	"""Write the browser page and sync its optional cover, returning the path to index.html."""
+	"""Write the offline edition, browser page, and optional site cover. Return the browser page path."""
+	# Keep the offline edition beside the page so it also works before running dist.
+	download = output_dir / "download" / f"{story_dir.name}.html"
+	download.parent.mkdir(parents=True, exist_ok=True)
+	template = environment.get_template("story.html")
+	css = resources.files("miskatron.styles").joinpath("standalone.css")
+	standalone = template.render(
+		story=story, content=content, standalone=True, css=css.read_text(encoding="utf-8")
+	)
+	download.write_text(
+		format_publication_file(standalone, download.name), encoding="utf-8"
+	)
+
 	cover = story_dir / "cover.png"
 	html = render_web_page(
 		story,
 		content=content,
 		has_cover=cover.is_file(),
+		html_href=download.relative_to(output_dir).as_posix(),
 		stylesheet_href=stylesheet_href,
 		epub_href=(download_root / "ebook" / f"{story_dir.name}.epub").as_posix(),
 		pdf_links=[
@@ -97,7 +113,6 @@ def write_story_page(
 			for paper in pdf.PAPER_SIZES
 		],
 	)
-	output_dir.mkdir(parents=True, exist_ok=True)
 
 	if cover.is_file():
 		shutil.copyfile(cover, output_dir / "cover.png")

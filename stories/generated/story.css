@@ -6,11 +6,11 @@ body {
 	padding: 0 1rem;
 }
 
-body > header {
+hgroup {
 	margin-bottom: 2rem;
 }
 
-body > header h1 {
+hgroup h1 {
 	margin-bottom: 0.25rem;
 }
 
@@ -68,9 +68,7 @@ main p + p:not(.poetry p) {
 		margin-block: 0 !important;
 	}
 
-	body > nav,
-	.downloads,
-	header .cover {
+	body > header {
 		display: none !important;
 	}
 
@@ -78,7 +76,7 @@ main p + p:not(.poetry p) {
 		margin-inline: 1em;
 	}
 
-	header,
+	hgroup,
 	blockquote:not(.poetry),
 	blockquote.poetry > p {
 		break-inside: avoid;

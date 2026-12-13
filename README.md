@@ -65,8 +65,12 @@ In `stories/.dist/`, the web page links to the packaged EPUB in `ebook/` and PDF
 
 Run `mise run generate` to preview the complete site at `stories/generated/index.html` and inspect the unpacked EPUBs.
 Run `mise run dist` to assemble the distributable site and downloads in `stories/.dist/`. Open
-`stories/.dist/index.html` to browse the catalog and download an EPUB or PDF from a story page. GitHub Pages builds and deploys this directory on
+`stories/.dist/index.html` to browse the catalog and download an HTML file, EPUB, or PDF from a story page. GitHub Pages builds and deploys this directory on
 pushes to `main`. Reviewable editions are tracked in Git. Distribution files are Git-ignored.
+
+## Downloading a standalone HTML edition
+
+Each story page links to `web/download/<story>.html` within its edition directory. The file contains the title, byline, story text, and a small inline stylesheet. It omits site navigation and cover art. `mise run generate` creates the file alongside the preview, and `mise run dist` copies it unchanged into the published site.
 
 ## Building an EPUB
 
