@@ -3,8 +3,16 @@ description = "Build all stories and their index"
 run = "msk build"
 
 [dist]
-description = "Build the distribution website and EPUBs in .dist/"
+description = "Build the distribution website and downloads in stories/.dist/"
 run = "msk dist"
+
+[build-private]
+description = "Build previews for the private library"
+run = "msk build private"
+
+[dist-private]
+description = "Build the private site and downloads locally"
+run = "msk dist private"
 
 [check]
 alias = "chk"
@@ -32,14 +40,20 @@ run = "pytest --quiet --tb=short cli/tests/test_html_import.py cli/tests/test_im
 [run]
 run = "msk"
 
+[upd]
+run = "mise upgrade"
+
+[upg]
+run = "mise upgrade --bump"
+
 [clean]
 description = "Remove generated EPUBs, build output, and coverage reports"
 run = [
-  "rm -rf .build .dist htmlcov",
+  "rm -rf .build stories/.dist htmlcov",
   "rm -f .coverage .coverage.* coverage.xml",
 ]
 
 [nuke]
-description = "Clean generated output and delete all Git-ignored files (including .env)"
+description = "Delete ignored files (including .env) outside private/"
 depends = ["clean"]
-run = "git clean -dX --force"
+run = "git clean -dX --force -- . ':(exclude)private'"

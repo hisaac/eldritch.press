@@ -23,7 +23,7 @@ def test_catalog_links_to_built_stories(tmp_path, monkeypatch):
 
 	monkeypatch.setattr("sys.argv", ["msk", "build"])
 	cli.main()
-	assert not Path(".dist").exists()
+	assert not Path("stories/.dist").exists()
 	assert Path("stories/generated/writer/first/ebook/EPUB/text/ch002.xhtml").is_file()
 	assert Path("stories/generated/writer/first/print/story.typ").is_file()
 	assert (
@@ -38,7 +38,7 @@ def test_catalog_links_to_built_stories(tmp_path, monkeypatch):
 	assert not Path(".build").exists()
 	preview_index = Path("stories/generated/index.html").read_text()
 
-	output = Path(".dist")
+	output = Path("stories/.dist")
 	index = (output / "index.html").read_text()
 	for catalog in (preview_index, index):
 		assert '.epub"' not in catalog
@@ -69,7 +69,7 @@ def test_catalog_links_to_built_stories(tmp_path, monkeypatch):
 			f"print/{slug}-a4.pdf",
 			f"print/{slug}-a5.pdf",
 		):
-			assert f'href="../../../../../.dist/writer/{slug}/{asset}"' in preview
+			assert f'href="../../../../.dist/writer/{slug}/{asset}"' in preview
 		assert page.index('href="../../../index.html"') < page.index(
 			f"<h1>{title}</h1>"
 		)
@@ -101,7 +101,7 @@ def test_story_cover_is_copied_and_removed_when_source_is_removed(
 	cover = folder / "cover.png"
 	cover.write_bytes(b"fictional cover image")
 
-	_, page = publish.build_story(folder)
+	_, page = publish.build_story(folder, Path("stories/.dist"))
 	html = page.read_text()
 	assert 'src="cover.png"' in html
 	assert 'alt="Cover of Evening"' in html
@@ -109,7 +109,7 @@ def test_story_cover_is_copied_and_removed_when_source_is_removed(
 	assert (page.parent / "cover.png").read_bytes() == cover.read_bytes()
 
 	cover.unlink()
-	publish.build_story(folder)
+	publish.build_story(folder, Path("stories/.dist"))
 	assert 'src="cover.png"' not in page.read_text()
 	assert not (page.parent / "cover.png").exists()
 
@@ -118,7 +118,7 @@ def test_build_directory_recursively(tmp_path, monkeypatch):
 	"""Narrow a build from a library to one story and check which editions remain."""
 	monkeypatch.chdir(tmp_path)
 	for slug in ("first", "second"):
-		folder = Path("library/group/writer") / slug
+		folder = Path("library/source/group/writer") / slug
 		folder.mkdir(parents=True)
 		(folder / "book.yaml").write_text(
 			f"title: {slug}\nauthor: Writer\npublished: 1900\n"
@@ -126,15 +126,15 @@ def test_build_directory_recursively(tmp_path, monkeypatch):
 		(folder / f"{slug}.md").write_text("Story.")
 	for source, titles in [
 		("library", ["first", "second"]),
-		("library/group/writer/second", ["second"]),
+		("library/source/group/writer/second", ["second"]),
 	]:
 		monkeypatch.setattr("sys.argv", ["msk", "build", source])
 		cli.main()
 		assert (
 			sorted(
 				p.parent.parent.name
-				for p in Path("stories/generated").rglob("ebook/mimetype")
+				for p in Path("library/generated").rglob("ebook/mimetype")
 			)
 			== titles
 		)
-		assert not Path(".dist").exists()
+		assert not Path("library/.dist").exists()

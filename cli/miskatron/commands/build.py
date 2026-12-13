@@ -6,12 +6,17 @@ from pathlib import Path
 from miskatron import publish
 from miskatron import story as stories
 from miskatron.formats import epub, pdf
+from miskatron.library import Library
 
 
 def configure(parser: argparse.ArgumentParser) -> None:
 	"""Register the source directory, output format, and optional PDF paper size."""
 	parser.add_argument(
-		"directory", type=Path, nargs="?", default=Path("stories/source")
+		"directory",
+		type=Path,
+		nargs="?",
+		default=Path("stories"),
+		help="library root or directory under source/ (default: stories)",
 	)
 	parser.add_argument("--format", choices=("html", "epub", "pdf"), default="html")
 
@@ -29,19 +34,26 @@ def run(args: argparse.Namespace) -> None:
 	if args.paper and args.format != "pdf":
 		raise ValueError("--paper requires --format pdf")
 
-	folders = stories.discover_stories(args.directory)
+	library = Library.from_path(args.directory)
+	directory = args.directory.resolve()
+	folders = stories.discover_stories(
+		library.source if directory == library.root else directory
+	)
 	if args.format == "html":
-		publish.build_site(folders, Path("stories/generated"), sources_only=True)
+		publish.build_site(folders, library, sources_only=True)
 		return
 
 	for folder in folders:
 		story = stories.load_story(folder)
 		if args.format == "epub":
-			print(f"Wrote {epub.build_epub(story, folder)}")
+			archive = epub.build_epub(
+				story, folder, library.dist, unpack_root=library.generated
+			)
+			print(f"Wrote {archive}")
 		elif args.format == "pdf":
 			pdf.write_pdfs(
 				story,
-				Path(".dist") / folder.parent.name / folder.name / "print",
+				library.dist / folder.parent.name / folder.name / "print",
 				folder.name,
 				(args.paper,) if args.paper else pdf.PAPER_SIZES,
 			)

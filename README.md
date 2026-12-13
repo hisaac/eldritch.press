@@ -12,7 +12,7 @@ for the agreed direction.
 - `stories/generated/` holds the tracked catalog, browser pages, unpacked EPUBs, and print sources.
 - `cli/` holds the Python project, including its conversion templates, styles, and tests.
 - `docs/` holds project notes and publishing specs.
-- `.dist/` holds the assembled site and downloads for GitHub Pages.
+- `stories/.dist/` holds the assembled site and downloads for GitHub Pages.
 
 Run the commands below from the repository root.
 
@@ -29,23 +29,39 @@ Run `mise install` to install Pandoc, Typst, and the project tools, then `mise d
 Ruff uses its default lint rules plus import sorting. Tool versions are locked in
 `cli/uv.lock`.
 
+## Libraries
+
+A library contains a `source/` directory, a tracked `generated/` preview, and an ignored `.dist/` site with downloads. Both commands default to the public `stories/` library. Pass any library root, including an absolute path, to select another one.
+
+```sh
+mise exec -- msk build stories/
+mise exec -- msk dist stories/
+```
+
+The parent repository ignores `private/`. On a new checkout, clone your private repository there or initialize a new one with `git init private`, create `private/source/`, and add `/.dist/` to `private/.gitignore`. Put each book in `private/source/<author>/<story>/` with `book.yaml` and `<story>.md`. Track sources and generated previews in that repository. Use `git -C private status` to inspect its changes.
+
+```sh
+mise run build-private
+mise run dist-private
+mise exec -- msk build private/source/author/story/ --format epub
+```
+
+Open `private/generated/index.html` for the preview or `private/.dist/index.html` for the complete local site. Only `stories/.dist/` is deployed by GitHub Pages. Keep private books outside `stories/source/`, which is searched recursively for every `book.yaml`.
+
 ## Building the website
 
-`mise run build` runs `msk build`. The directory is searched recursively for
-`book.yaml` files. Pass a story or author directory to preview a smaller catalog. Each
-site build replaces `stories/generated/` with the selected stories. Omitting the directory defaults to `./stories/source/`.
+`mise run build` runs `msk build`. You can also pass a source, author, or story directory to `msk build`. Each HTML build replaces the selected library’s entire `generated/` directory with the selected stories. Run a full build before committing previews. The `dist` command accepts only a library root and always builds the whole library.
 
 Each story has three directories under `<author>/<title>/`. In `stories/generated/`,
 `web/` contains the browser page and assets, `ebook/` contains the unpacked EPUB,
 and `print/story.typ` is the Typst source for both PDF sizes.
 For example, from a story's `stories/generated/.../print/` directory, run
 `typst compile --input paper=a5 story.typ sample.pdf` to render the A5 edition.
-In `.dist/`, the web page links to the packaged EPUB in `ebook/` and PDFs in `print/`.
+In `stories/.dist/`, the web page links to the packaged EPUB in `ebook/` and PDFs in `print/`.
 
 Run `mise run build` to preview the complete site at `stories/generated/index.html` and inspect the unpacked EPUBs.
-Run `mise run dist` to assemble the distributable site and EPUB downloads in `.dist/`. Open
-`.dist/index.html` to browse the catalog and download an EPUB from either the
-catalog or its story page. GitHub Pages builds and deploys this directory on
+Run `mise run dist` to assemble the distributable site and downloads in `stories/.dist/`. Open
+`stories/.dist/index.html` to browse the catalog and download an EPUB or PDF from a story page. GitHub Pages builds and deploys this directory on
 pushes to `main`. Reviewable editions are tracked in Git. Python uses the system temporary directory for build work. Distribution files are Git-ignored.
 
 ## Building an EPUB
@@ -56,7 +72,7 @@ From the repository root, run:
 mise exec -- msk build --format epub stories/source/lovecraft-h-p/the-tomb/
 ```
 
-The book is written to `.dist/lovecraft-h-p/the-tomb/ebook/the-tomb.epub`. Review its exact
+The book is written to `stories/.dist/lovecraft-h-p/the-tomb/ebook/the-tomb.epub`. Review its exact
 unpacked contents under `stories/generated/lovecraft-h-p/the-tomb/ebook/`. Rebuilding
 replaces that directory. Make corrections in the sources or generator.
 
@@ -74,7 +90,7 @@ Jinja supplies the browser page and catalog layout. Browser printing uses
 `cli/styles/story.css`; downloadable PDFs use `cli/templates/story.typst`,
 with 17 mm margins and numbered pages in reading order.
 
-To generate only the A5 PDF under `.dist/<author>/<title>/print/`, run:
+To generate only the A5 PDF under `stories/.dist/<author>/<title>/print/`, run:
 
 ```sh
 mise exec -- msk build --format pdf --paper A5 stories/source/lovecraft-h-p/the-tomb/

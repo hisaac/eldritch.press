@@ -37,9 +37,9 @@ def add_story_landmark(nav: bytes) -> bytes:
 def build_epub(
 	story: Story,
 	folder: Path,
-	site: Path = Path(".dist"),
+	site: Path,
 	*,
-	unpack_root: Path | None = Path("stories/generated"),
+	unpack_root: Path | None,
 ) -> Path:
 	"""Build the downloadable EPUB and return its path.
 

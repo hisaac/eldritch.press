@@ -8,25 +8,25 @@
 		<link rel="stylesheet" href="{{ stylesheet_href }}" />
 	</head>
 	<body>
-		<main>
+		<header>
 			<nav aria-label="Story navigation">
 				<a href="../../../index.html">Eldritch Press</a>
 			</nav>
-			<header>
-				<h1>{{ story.title }}</h1>
-				<p class="byline">by {{ story.author }}</p>
-				{% if epub_href %}
-				<p>
-					<a href="{{ epub_href }}" download>epub</a>
-					{% for paper, link in pdf_links %}
-					· <a href="{{ link }}" download>{{ paper }} pdf</a>
-					{% endfor %}
-				</p>
-				{% endif %}
-				{%- if has_cover -%}
-				<img class="cover" src="cover.png" alt="Cover of {{ story.title }}" />
-				{%- endif -%}
-			</header>
+			{%- if epub_href -%}
+			<p class="downloads">
+				Download this story: <a href="{{ epub_href }}" download>epub</a>
+				{% for paper, link in pdf_links -%}
+				· <a href="{{ link }}" download>pdf ({{ paper }})</a>
+				{% endfor -%}
+			</p>
+			{%- endif -%}
+			<h1>{{ story.title }}</h1>
+			<p class="byline">by {{ story.author }}</p>
+			{%- if has_cover -%}
+			<img class="cover" src="cover.png" alt="Cover of {{ story.title }}" />
+			{%- endif -%}
+		</header>
+		<main>
 			{{ content.rstrip('\n') | safe }}
 		</main>
 	</body>
