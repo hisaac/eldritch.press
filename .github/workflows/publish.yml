@@ -18,6 +18,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - name: Install Zsh
+        run: command -v zsh || (sudo apt-get update && sudo apt-get install --yes zsh)
       - uses: jdx/mise-action@v5
       - run: mise run dist
       - uses: actions/configure-pages@v6

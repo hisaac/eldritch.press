@@ -1,46 +1,37 @@
 [generate]
 alias = "build"
-description = "Generate all stories and their index"
-run = "msk generate"
+description = "Generate reviewable editions and the catalog"
+run = "zsh scripts/publish.zsh generate"
 
 [dist]
-description = "Build the distribution website and downloads in stories/.dist/"
-run = "msk dist"
+description = "Generate and package a complete library"
+run = "zsh scripts/publish.zsh dist"
 
 [generate-private]
 alias = "build-private"
-description = "Generate previews for the private library"
-run = "msk generate private"
+description = "Generate the private library"
+run = "zsh scripts/publish.zsh generate private"
 
 [dist-private]
 description = "Build the private site and downloads locally"
-run = "msk dist private"
+run = "zsh scripts/publish.zsh dist private"
 
-[check]
-alias = "chk"
-depends = ["lint", "typecheck", "test"]
-
-[fix]
-alias = "format"
-run = ["mise fmt", "ruff format ."]
-
-[lint]
-run = ["mise fmt --check", "ruff check .", "ruff format --check ."]
-
-[typecheck]
-run = "ty check --project cli --python cli/.venv"
+[import-html]
+description = "Write Pandoc Markdown to stdout"
+run = "pandoc --from=html --to=markdown --wrap=none"
 
 [test]
-description = "Run the Python tests"
-run = "pytest cli/tests"
+description = "Test the publishing pipeline with fictional stories"
+run = "zsh scripts/test.zsh"
 
-[test-import]
-alias = "ti"
-description = "Run the HTML import tests"
-run = "pytest --quiet --tb=short cli/tests/test_html_import.py"
+[lint]
+run = ["mise fmt --check", "zsh -n scripts/publish.zsh", "zsh -n scripts/test.zsh"]
 
-[run]
-run = "msk"
+[check]
+depends = ["lint", "test"]
+
+[format]
+run = "mise fmt"
 
 [upd]
 run = "mise upgrade"
@@ -49,11 +40,8 @@ run = "mise upgrade"
 run = "mise upgrade --bump"
 
 [clean]
-description = "Remove generated EPUBs, build output, and coverage reports"
-run = [
-  "rm -rf .build stories/.dist htmlcov",
-  "rm -f .coverage .coverage.* coverage.xml",
-]
+description = "Remove the public distribution"
+run = "rm -rf stories/.dist"
 
 [nuke]
 description = "Delete ignored files (including .env) outside private/"

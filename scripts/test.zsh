@@ -1,0 +1,106 @@
+#!/usr/bin/env zsh
+# Exercise the real commands against isolated, fictional libraries.
+set -eu
+setopt pipefail
+tmp=$(mktemp -d "$PWD/.publish.XXXXXXXX")
+trap 'rm -rf -- "$tmp"' EXIT ZERR
+publish=(zsh scripts/publish.zsh)
+fail() { print -u2 -r -- "Test failed: $*"; exit 1; }
+contains() { grep -Fq -- "$2" "$1" || fail "$1 lacks $2"; }
+reject() {
+	if "$@" >"$tmp/log" 2>&1; then fail "Unexpected success: $*"; fi
+}
+story() {
+	mkdir -p "$1"
+	print -r -- "title: $2
+author: Fictional Writer
+published: 1910" > "$1/book.yaml"
+	print -r -- '"Wait..." she said---then *left*.
+
+> | First line
+> |     Second line' > "$1/${1:t}.md"
+}
+
+public="$tmp/test library"
+private=$tmp/private
+folder=$public/source/writer/night
+print -r -- '<p>A <em>quiet</em>
+room &amp; a bell.</p>' > "$tmp/input.html"
+draft=$(mise run import-html "$tmp/input.html")
+[[ $draft = 'A *quiet* room & a bell.' ]] || fail 'HTML import'
+
+story "$folder" 'Night & Day'
+story "$public/source/writer/apple" Apple
+story "$private/source/writer/night" Secret
+print 'language: fr' >> "$folder/book.yaml"
+print 'An *edition* note.' > "$folder/editorial.md"
+"${publish[@]}" generate "$public"
+gen=$public/generated
+dist=$public/.dist
+key=writer/night
+[[ ! -e $dist ]] || fail 'generate wrote downloads'
+contains "$gen/$key/web/index.html" '../../../../.dist/writer/night/ebook/night.epub'
+contains "$gen/$key/web/index.html" '“Wait…” she said—then <em>left</em>.'
+contains "$gen/$key/web/index.html" 'class="line-block"'
+contains "$gen/$key/web/index.html" '<html lang="fr">'
+contains "$gen/writer/apple/web/index.html" '<html lang="en">'
+contains "$gen/$key/web/download/night.html" '<style>'
+if grep -Eq '<header>|<link ' "$gen/$key/web/download/night.html"; then fail 'Standalone page depends on site'; fi
+[[ $(<"$gen/index.html") = *Apple*'Night &amp; Day'* ]] || fail 'Wrong catalog order or escaping'
+cp -R "$gen" "$tmp/preview"
+"${publish[@]}" dist "$public"
+diff -r "$tmp/preview" "$gen"
+contains "$dist/$key/web/index.html" '../print/night-a4.pdf'
+contains "$dist/$key/web/index.html" '../ebook/night.epub'
+cmp "$gen/$key/web/download/night.html" "$dist/$key/web/download/night.html"
+contains "$gen/$key/ebook/EPUB/nav.xhtml" 'epub:type="bodymatter"'
+contains "$gen/$key/ebook/EPUB/text/ch001.xhtml" '<em>edition</em>'
+contains "$gen/$key/ebook/EPUB/text/ch002.xhtml" 'class="line-block"'
+archive=$dist/$key/ebook/night.epub
+unzip -q "$archive" -d "$tmp/epub"
+diff -r "$gen/$key/ebook" "$tmp/epub"
+[[ $(unzip -Z1 "$archive" | sed -n "1p") = mimetype ]] || fail 'EPUB mimetype must be first'
+for paper in a4 a5; do
+	[[ $(head -c 5 "$dist/$key/print/night-$paper.pdf") = '%PDF-' ]] || fail 'Bad PDF'
+done
+
+cp -R "$dist" "$tmp/downloads"
+"${publish[@]}" dist "$private"
+contains "$private/.dist/index.html" Secret
+reject "${publish[@]}" dist "$folder"
+reject "${publish[@]}" generate "$gen"
+mkdir "$tmp/linked"
+ln -s "$public/source" "$tmp/linked/source"
+reject "${publish[@]}" generate "$tmp/linked/source/writer/night"
+story "$tmp/linked-copy/source/a/writer/night" One
+story "$tmp/linked-copy/source/b/writer/night" Two
+reject "${publish[@]}" generate "$tmp/linked-copy"
+cp "$folder/book.yaml" "$tmp/book.yaml"
+for invalid in 'published: "1910"' 'published: true' 'published: 1910.2' 'title: ""' 'author: false'; do
+	grep -v "^${invalid%%:*}:" "$tmp/book.yaml" > "$folder/book.yaml"
+	print -r -- "$invalid" >> "$folder/book.yaml"
+	reject "${publish[@]}" generate "$folder"
+done
+cp "$tmp/book.yaml" "$folder/book.yaml"
+# Force the last directory move to fail after the preview has been installed.
+mkdir "$tmp/bin"
+cat > "$tmp/bin/mv" <<'SH'
+#!/bin/sh
+case "$1" in */.publish.*/dist) exit 1 ;; esac
+exec /bin/mv "$@"
+SH
+chmod +x "$tmp/bin/mv"
+print 'New text.' >> "$folder/night.md"
+PATH="$tmp/bin:$PATH" reject "${publish[@]}" dist "$public"
+diff -r "$tmp/preview" "$gen"
+diff -r "$tmp/downloads" "$dist"
+leftovers=("$public"/.publish.*(N))
+(( ! $#leftovers )) || fail 'Staging files left behind'
+
+"${publish[@]}" generate "$folder" --format epub
+contains "$gen/$key/ebook/EPUB/text/ch002.xhtml" 'New text.'
+"${publish[@]}" generate "$folder" --format pdf --paper A5
+cmp "$dist/$key/print/night-a4.pdf" "$tmp/downloads/$key/print/night-a4.pdf"
+"${publish[@]}" generate "$folder"
+[[ ! -e $gen/writer/apple ]] || fail 'Stale preview'
+print 'Publishing tests passed.'

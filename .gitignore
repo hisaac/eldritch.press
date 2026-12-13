@@ -3,21 +3,9 @@
 
 # Temporary build files and generated distribution files
 .build/
+.publish.*/
 .dist/
 
 # Independently versioned library
 /private/
-
-# Python environments and caches
-*.egg-info/
-*.py[cod]
-.pytest_cache/
-.ruff_cache/
-.venv/
-__pycache__/
-
-# Test coverage
-.coverage
-.coverage.*
-coverage.xml
-htmlcov/
+/stories-private/

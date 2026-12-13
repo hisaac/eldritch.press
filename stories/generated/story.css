@@ -30,11 +30,11 @@ hgroup h1 {
 }
 
 body > header p,
-main p:not(.poetry p) {
+main p {
 	margin-block: 0;
 }
 
-main p + p:not(.poetry p) {
+main p + p {
 	text-indent: 1.5em;
 }
 
@@ -77,8 +77,7 @@ main p + p:not(.poetry p) {
 	}
 
 	hgroup,
-	blockquote:not(.poetry),
-	blockquote.poetry > p {
+	blockquote:not(:has(.line-block)) {
 		break-inside: avoid;
 	}
 
@@ -86,4 +85,9 @@ main p + p:not(.poetry p) {
 		orphans: 2;
 		widows: 2;
 	}
+}
+
+.line-block {
+	margin-block: 1em;
+	break-inside: avoid;
 }

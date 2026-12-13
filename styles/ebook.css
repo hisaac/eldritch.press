@@ -1,0 +1,9 @@
+img {
+	max-width: 100%;
+	height: auto;
+}
+
+.line-block {
+	margin-block: 1em;
+	break-inside: avoid;
+}
