@@ -1,9 +1,12 @@
 [tools]
-node = "26"
-pandoc = "3.14"
-prettier = "3.10.2"
-typst = "0.15.1"
-yq = "4"
+node = "latest"
+pandoc = "latest"
+prettier = "latest"
+typst = "latest"
+yq = "latest"
 
 [task_config]
 includes = ["mise-tasks.toml"]
+
+[bootstrap.packages]
+zsh = "latest"

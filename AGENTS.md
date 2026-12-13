@@ -20,9 +20,9 @@ Mise and Zsh publish individual public-domain stories. Pandoc produces HTML, EPU
 
 ## Development Commands
 
-Run commands from the repository root with Zsh installed.
+Run commands from the repository root with Mise installed.
 
-- `mise install`: install the publishing tools.
+- `mise bootstrap`: install Zsh and the publishing tools.
 - `mise run check`: Mise formatting, Zsh syntax checks, and publishing tests.
 - `mise run test`: run the publishing tests.
 - `mise run generate`: refresh the tracked public previews. A directory argument restricts and replaces the preview catalog.

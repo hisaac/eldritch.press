@@ -6,10 +6,10 @@ Mise runs the Zsh publishing scripts. Pandoc reads each story as Markdown and wr
 
 ## Getting started
 
-Run these commands from the repository root with Mise and Zsh installed. The tests also use `unzip`.
+Run these commands from the repository root with Mise installed. The tests also use `unzip`. Bootstrap installs Zsh through Homebrew on macOS or APT on Ubuntu if the package is missing.
 
 ```sh
-mise install
+mise bootstrap
 mise run check
 mise run dist
 ```
