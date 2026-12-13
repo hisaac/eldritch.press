@@ -1,14 +1,16 @@
-[build]
-description = "Build all stories and their index"
-run = "msk build"
+[generate]
+alias = "build"
+description = "Generate all stories and their index"
+run = "msk generate"
 
 [dist]
 description = "Build the distribution website and downloads in stories/.dist/"
 run = "msk dist"
 
-[build-private]
-description = "Build previews for the private library"
-run = "msk build private"
+[generate-private]
+alias = "build-private"
+description = "Generate previews for the private library"
+run = "msk generate private"
 
 [dist-private]
 description = "Build the private site and downloads locally"

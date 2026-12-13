@@ -33,17 +33,17 @@ def test_independent_libraries(tmp_path, monkeypatch):
 		monkeypatch.setattr("sys.argv", ["msk", *args])
 		cli.main()
 
-	run("build")
+	run("generate")
 	run("dist")
 	before = contents(public)
-	run("build", str(book), "--format", "epub")
+	run("generate", str(book), "--format", "epub")
 	assert (private / ".dist/writer/evening/ebook/evening.epub").is_file()
 	assert (private / "generated/writer/evening/ebook/mimetype").is_file()
-	run("build", str(book.parent), "--format", "pdf", "--paper", "A5")
+	run("generate", str(book.parent), "--format", "pdf", "--paper", "A5")
 	assert (private / ".dist/writer/evening/print/evening-a5.pdf").is_file()
 	assert contents(public) == before
 
-	run("build", "private")
+	run("generate", "private")
 	run("dist", "private")
 	assert contents(public) == before
 	before = contents(private)
@@ -74,7 +74,7 @@ def test_external_library(tmp_path, monkeypatch):
 	book = make_story(root, "Evening")
 	for directory in (root, root / "source", book.parent, book):
 		assert Library.from_path(directory).root == root.resolve()
-	monkeypatch.setattr("sys.argv", ["msk", "build", str(book)])
+	monkeypatch.setattr("sys.argv", ["msk", "generate", str(book)])
 	cli.main()
 	assert (root / "generated/index.html").is_file()
 	assert not list(work.iterdir())
@@ -91,10 +91,10 @@ def test_invalid_selection_preserves_outputs(tmp_path, monkeypatch):
 	)
 	before = contents(tmp_path)
 	for command, directory in [
-		("build", "."),
-		("build", "stories/generated"),
-		("build", "stories/source/missing"),
-		("build", "private"),
+		("generate", "."),
+		("generate", "stories/generated"),
+		("generate", "stories/source/missing"),
+		("generate", "private"),
 		("dist", str(book)),
 	]:
 		monkeypatch.setattr("sys.argv", ["msk", command, directory])
@@ -102,3 +102,80 @@ def test_invalid_selection_preserves_outputs(tmp_path, monkeypatch):
 			cli.main()
 		assert error.value.code == 2
 		assert contents(tmp_path) == before
+
+
+def test_dist_generates_and_packages_the_same_editions(tmp_path, monkeypatch):
+	from zipfile import ZIP_STORED, ZipFile
+
+	from miskatron import render
+
+	monkeypatch.chdir(tmp_path)
+	root = Path("stories")
+	folder = make_story(root, "Evening")
+	preview = root / "generated/writer/evening"
+	downloads = root / ".dist/writer/evening"
+	monkeypatch.setattr("sys.argv", ["msk", "dist"])
+	calls = []
+	original = render.generate_html
+
+	def record(story):
+		calls.append(story.title)
+		return original(story)
+
+	monkeypatch.setattr(render, "generate_html", record)
+	cli.main()
+	assert calls == ["Evening"]
+	assert (preview / "print/story.typ").is_file()
+	assert not list(preview.rglob("*.pdf"))
+	assert not list(downloads.rglob("*.typ"))
+	assert (downloads / "web/index.html").read_text() == (
+		(preview / "web/index.html")
+		.read_text()
+		.replace("../../../../.dist/writer/evening/", "../")
+	)
+	archive = downloads / "ebook/evening.epub"
+	with ZipFile(archive) as book:
+		first = book.infolist()[0]
+		assert first.filename == "mimetype" and first.compress_type == ZIP_STORED
+		assert {Path(name): book.read(name) for name in book.namelist()} == contents(
+			preview / "ebook"
+		)
+
+	(folder / "evening.md").write_text("Revised story.")
+	cli.main()
+	assert calls == ["Evening", "Evening"]
+	for tree in (preview, downloads):
+		assert "Revised story." in (tree / "web/index.html").read_text()
+	assert "Revised story." in (preview / "print/story.typ").read_text()
+	with ZipFile(archive) as book:
+		assert b"Revised story." in book.read("EPUB/text/ch002.xhtml")
+
+
+@pytest.mark.parametrize("failure", ["compile", "install"])
+def test_dist_failure_preserves_both_trees(tmp_path, monkeypatch, failure):
+	monkeypatch.chdir(tmp_path)
+	root = tmp_path.resolve() / "stories"
+	make_story(root, "Evening")
+	for name in ("generated", ".dist"):
+		(root / name).mkdir()
+		(root / name / "index.html").write_text(f"Old {name}")
+	before = contents(root)
+	original = Path.rename
+
+	def fail_install(path, target):
+		if target == root / ".dist" and path.name == "dist":
+			raise OSError("Cannot install site")
+		return original(path, target)
+
+	def fail_compile(*args):
+		raise RuntimeError("Cannot compile PDF")
+
+	if failure == "install":
+		monkeypatch.setattr(Path, "rename", fail_install)
+	else:
+		monkeypatch.setattr("miskatron.formats.pdf.write_pdfs", fail_compile)
+	monkeypatch.setattr("sys.argv", ["msk", "dist"])
+	with pytest.raises(SystemExit) as error:
+		cli.main()
+	assert error.value.code == 2
+	assert contents(root) == before

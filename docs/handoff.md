@@ -2,7 +2,7 @@
 
 ## Current publishing layout
 
-Run `mise run build` to generate the tracked web, ebook, and print sources from `stories/source/` into `stories/generated/`. Run `mise run dist` to assemble the website and EPUB/PDF downloads in `stories/.dist/`. GitHub Pages deploys only that directory. The ignored `private/` repository uses the same layout with `mise run build-private` and `mise run dist-private`. Both commands stage work in Python’s default temporary directory. Each library ignores its own `.dist/`. Pandoc converts the story Markdown to HTML and writes EPUB 3 and Typst. Typst compiles the tracked print source into A4 and A5 PDFs. The notes below describe the earlier HTML milestone.
+Run `mise run generate` to generate the tracked web, ebook, and print sources from `stories/source/` into `stories/generated/`. Run `mise run dist` to refresh those same tracked files and package the website and EPUB/PDF downloads in `stories/.dist/`. GitHub Pages deploys only that directory. The ignored `private/` repository uses the same layout with `mise run generate-private` and `mise run dist-private`. Both commands stage their output trees inside the selected library. The former `build` command remains an alias for `generate`. Each library ignores its own `.dist/`. Pandoc converts the story Markdown to HTML and writes EPUB 3 and Typst. Typst compiles the tracked print source into A4 and A5 PDFs. The notes below describe the earlier HTML milestone.
 
 ## Working With the User
 
@@ -23,7 +23,7 @@ The current entry point is `msk = "miskatron.cli:main"`. From the repository roo
 
 ```sh
 mise run sync
-mise exec -- msk build stories/source/lovecraft-h-p/the-tomb/
+mise exec -- msk generate stories/source/lovecraft-h-p/the-tomb/
 mise run check
 ```
 

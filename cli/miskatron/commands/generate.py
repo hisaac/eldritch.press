@@ -1,11 +1,11 @@
-"""Handle msk build for a selected story, author, or source directory."""
+"""Handle msk generate for a selected story, author, or source directory."""
 
 import argparse
 from pathlib import Path
 
 from miskatron import publish
 from miskatron import story as stories
-from miskatron.formats import epub, pdf
+from miskatron.formats import pdf
 from miskatron.library import Library
 
 
@@ -40,20 +40,8 @@ def run(args: argparse.Namespace) -> None:
 		library.source if directory == library.root else directory
 	)
 	if args.format == "html":
-		publish.build_site(folders, library, sources_only=True)
+		publish.generate(library, folders)
 		return
 
 	for folder in folders:
-		story = stories.load_story(folder)
-		if args.format == "epub":
-			archive = epub.build_epub(
-				story, folder, library.dist, unpack_root=library.generated
-			)
-			print(f"Wrote {archive}")
-		elif args.format == "pdf":
-			pdf.write_pdfs(
-				story,
-				library.dist / folder.parent.name / folder.name / "print",
-				folder.name,
-				(args.paper,) if args.paper else pdf.PAPER_SIZES,
-			)
+		publish.generate_download(library, folder, args.format, args.paper)

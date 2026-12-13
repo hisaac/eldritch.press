@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from miskatron import cli, publish
+from miskatron import cli
 
 
 def test_catalog_links_to_built_stories(tmp_path, monkeypatch):
@@ -21,7 +21,7 @@ def test_catalog_links_to_built_stories(tmp_path, monkeypatch):
 		)
 		(folder / f"{slug}.md").write_text("Story text.")
 
-	monkeypatch.setattr("sys.argv", ["msk", "build"])
+	monkeypatch.setattr("sys.argv", ["msk", "generate"])
 	cli.main()
 	assert not Path("stories/.dist").exists()
 	assert Path("stories/generated/writer/first/ebook/EPUB/text/ch002.xhtml").is_file()
@@ -101,7 +101,9 @@ def test_story_cover_is_copied_and_removed_when_source_is_removed(
 	cover = folder / "cover.png"
 	cover.write_bytes(b"fictional cover image")
 
-	_, page = publish.build_story(folder, Path("stories/.dist"))
+	monkeypatch.setattr("sys.argv", ["msk", "dist"])
+	cli.main()
+	page = Path("stories/.dist/writer/evening/web/index.html")
 	html = page.read_text()
 	assert 'src="cover.png"' in html
 	assert 'alt="Cover of Evening"' in html
@@ -109,7 +111,7 @@ def test_story_cover_is_copied_and_removed_when_source_is_removed(
 	assert (page.parent / "cover.png").read_bytes() == cover.read_bytes()
 
 	cover.unlink()
-	publish.build_story(folder, Path("stories/.dist"))
+	cli.main()
 	assert 'src="cover.png"' not in page.read_text()
 	assert not (page.parent / "cover.png").exists()
 
@@ -128,7 +130,7 @@ def test_build_directory_recursively(tmp_path, monkeypatch):
 		("library", ["first", "second"]),
 		("library/source/group/writer/second", ["second"]),
 	]:
-		monkeypatch.setattr("sys.argv", ["msk", "build", source])
+		monkeypatch.setattr("sys.argv", ["msk", "generate", source])
 		cli.main()
 		assert (
 			sorted(

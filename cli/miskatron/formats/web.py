@@ -7,7 +7,6 @@ from pathlib import Path
 
 import jinja2
 
-from miskatron import render
 from miskatron.formats import pdf
 from miskatron.story import Story
 
@@ -22,6 +21,7 @@ environment = jinja2.Environment(
 def render_web_page(
 	story: Story,
 	*,
+	content: str,
 	stylesheet_href: str = "story.css",
 	epub_href: str = "",
 	pdf_links: list[tuple[str, str]] | None = None,
@@ -35,7 +35,7 @@ def render_web_page(
 		has_cover=has_cover,
 		epub_href=epub_href,
 		pdf_links=pdf_links or [],
-		content=render.generate_html(story),
+		content=content,
 	)
 
 	return format_publication_file(html, "index.html")
@@ -75,6 +75,7 @@ def write_story_page(
 	story_dir: Path,
 	output_dir: Path,
 	*,
+	content: str,
 	download_root: Path,
 	stylesheet_href: str,
 ) -> Path:
@@ -82,6 +83,7 @@ def write_story_page(
 	cover = story_dir / "cover.png"
 	html = render_web_page(
 		story,
+		content=content,
 		has_cover=cover.is_file(),
 		stylesheet_href=stylesheet_href,
 		epub_href=(download_root / "ebook" / f"{story_dir.name}.epub").as_posix(),
@@ -116,3 +118,12 @@ def write_stylesheet(output_dir: Path) -> Path:
 	path = output_dir / "story.css"
 	path.write_text(css, encoding="utf-8")
 	return path
+
+
+def copy_for_distribution(source: Path, target: Path, download_root: Path) -> None:
+	"""Keep the generated prose intact and point header downloads at sibling directories."""
+	shutil.copytree(source, target)
+	page = target / "index.html"
+	header, boundary, body = page.read_text(encoding="utf-8").partition("</header>")
+	header = header.replace(f'href="{download_root.as_posix()}/', 'href="../')
+	page.write_text(header + boundary + body, encoding="utf-8")

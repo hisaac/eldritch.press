@@ -15,7 +15,7 @@ Miskatron publishes individual public-domain stories. Pandoc produces HTML, EPUB
 - `cli/miskatron/`: Python package. `cli.py` registers subcommands and handles exit status, `commands/` defines each subcommand’s arguments and handler, `publish.py` coordinates publication, and `story.py` discovers and loads sources. The `formats/` package contains `web.py`, `epub.py`, and `pdf.py` for the three editions. `render.py` owns Pandoc conversions.
 - `cli/tests/`: pytest tests using fictional data and temporary files.
 - `stories/generated/`: tracked web, unpacked EPUB, and print sources for review.
-- `.dist/`: assembled website and downloadable EPUBs, deployed by GitHub Pages.
+- `stories/.dist/`: assembled website and downloadable EPUBs, deployed by GitHub Pages.
 - `reference/`: archived sources; preserve unless explicitly working on them.
 
 ## Development Commands
@@ -27,7 +27,7 @@ Mise reads Python from `.python-version`; uv manages dependencies, `.venv`, and 
 - `mise run test`: pytest.
 - `mise run format`: format Mise configuration and Python.
 - `mise run typecheck`: ty.
-- `mise exec -- msk build stories/source/lovecraft-h-p/the-tomb/`: generate HTML; run from the repository root.
+- `mise exec -- msk generate stories/source/lovecraft-h-p/the-tomb/`: generate preview editions; run from the repository root.
 
 `clean` deletes generated/build output. `nuke` also deletes Git-ignored files, including `.venv` and `.env`; do not run either as routine verification.
 

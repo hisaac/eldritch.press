@@ -15,19 +15,18 @@ def pdf_name(slug: str, paper: str) -> str:
 	return f"{slug}-{paper.lower()}.pdf"
 
 
-def write_print_source(story: Story, output: Path) -> Path:
+def write_print_source(story: Story, content: str, output: Path) -> Path:
 	"""Write story.typ in the output directory and return its path."""
 	output.mkdir(parents=True, exist_ok=True)
 	source = output / "story.typ"
-	render.generate_typst_source(story, source)
+	render.generate_typst_source(story, content, source)
 	return source
 
 
-def write_pdfs(story: Story, output: Path, slug: str, sizes: tuple[str, ...]) -> None:
+def write_pdfs(source: Path, output: Path, slug: str, sizes: tuple[str, ...]) -> None:
 	"""Compile all requested paper sizes before replacing any existing downloads."""
 	output.mkdir(parents=True, exist_ok=True)
 	with TemporaryDirectory(dir=output) as tmp:
-		source = write_print_source(story, Path(tmp))
 		for paper in sizes:
 			name = pdf_name(slug, paper)
 			subprocess.run(

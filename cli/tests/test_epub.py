@@ -18,7 +18,9 @@ def test_epub_build(tmp_path, monkeypatch):
 	)
 	(folder / "evening.md").write_text("> Voilà!\\\n> Après.\n\nBefore *dawn*, again.")
 	(folder / "editorial.md").write_text("An *edition* note.")
-	monkeypatch.setattr("sys.argv", ["msk", "build", "--format", "epub", str(folder)])
+	monkeypatch.setattr(
+		"sys.argv", ["msk", "generate", "--format", "epub", str(folder)]
+	)
 	cli.main()
 
 	root = Path("stories/generated/writer/evening/ebook")
