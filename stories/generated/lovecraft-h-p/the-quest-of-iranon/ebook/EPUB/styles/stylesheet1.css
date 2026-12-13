@@ -1,3 +1,21 @@
+#story p {
+	margin-top: 0;
+	margin-bottom: 0;
+	text-indent: 0;
+}
+
+#story p + p {
+	text-indent: 1.5em;
+}
+
+.scene-break {
+	margin: 1.5em 0;
+	text-align: center;
+	text-indent: 0;
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
 img {
 	max-width: 100%;
 	height: auto;

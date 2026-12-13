@@ -1,6 +1,18 @@
 -- Read the same literal metadata for HTML, EPUB and Typst. The sidecar wins
 -- over any front matter in the story itself.
 
+function HorizontalRule()
+	if FORMAT == "typst" then
+		return pandoc.RawBlock("typst", "#scene-break()")
+	elseif FORMAT == "epub3" or FORMAT == "html5" then
+		-- Keep the ornament visible even when the reader substitutes its own styles.
+		return pandoc.Div(
+			pandoc.Plain({ pandoc.Str("∗ ∗ ∗") }),
+			pandoc.Attr("", { "scene-break" }, { role = "separator" })
+		)
+	end
+end
+
 function Pandoc(doc)
 	local book = pandoc.json.decode(os.getenv("BOOK"))
 	local lang = book.language
