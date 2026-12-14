@@ -34,6 +34,17 @@ draft=$(mise run import-html "$tmp/input.html")
 [[ $draft = 'A *quiet* room & a bell.' ]] || fail 'HTML import'
 
 story "$folder" 'Night & Day'
+cat >> "$folder/night.md" <<'EOF'
+
+::: chapter-break
+:::
+
+Second section.
+
+# A named chapter
+
+Last scene.
+EOF
 story "$public/source/writer/apple" Apple
 story "$private/source/writer/night" Secret
 print 'language: fr' >> "$folder/book.yaml"
@@ -48,7 +59,8 @@ contains "$gen/$key/web/index.html" '“Wait…” she said—then <em>left</em>
 contains "$gen/$key/web/index.html" 'class="line-block"'
 for page in "$gen/$key/web/index.html" "$gen/$key/web/download/night.html"; do
 	contains "$page" 'role="separator"'
-	contains "$page" '∗ ∗ ∗'
+	[[ $(grep -Fc '∗ ∗ ∗' "$page") == 2 ]] || fail 'Expected both ornaments'
+	contains "$page" 'A named chapter'
 done
 contains "$gen/$key/web/index.html" '<html lang="fr">'
 contains "$gen/writer/apple/web/index.html" '<html lang="en">'
@@ -73,6 +85,17 @@ diff -r "$gen/$key/ebook" "$tmp/epub"
 for paper in a4 a5; do
 	[[ $(head -c 5 "$dist/$key/print/night-$paper.pdf") = '%PDF-' ]] || fail 'Bad PDF'
 done
+
+epub=$tmp/epub/EPUB
+contains "$epub/nav.xhtml" 'ch002.xhtml#story">Section 1</a>'
+contains "$epub/nav.xhtml" 'ch003.xhtml#story-2">Section 2</a>'
+contains "$epub/nav.xhtml" 'A named chapter</a>'
+contains "$epub/toc.ncx" '<text>Section 2</text>'
+contains "$epub/text/ch002.xhtml" 'Another scene.'
+contains "$epub/text/ch003.xhtml" '∗ ∗ ∗'
+contains "$epub/text/ch003.xhtml" 'Second section.'
+contains "$epub/text/ch004.xhtml" 'Last scene.'
+[[ ! -e $gen/writer/apple/ebook/EPUB/text/ch003.xhtml ]] || fail 'Ordinary scene break split the EPUB'
 
 cp -R "$dist" "$tmp/downloads"
 "${publish[@]}" dist "$private"
@@ -108,7 +131,7 @@ leftovers=("$public"/.publish.*(N))
 (( ! $#leftovers )) || fail 'Staging files left behind'
 
 "${publish[@]}" generate "$folder" --format epub
-contains "$gen/$key/ebook/EPUB/text/ch002.xhtml" 'New text.'
+contains "$gen/$key/ebook/EPUB/text/ch004.xhtml" 'New text.'
 "${publish[@]}" generate "$folder" --format pdf --paper A5
 cmp "$dist/$key/print/night-a4.pdf" "$tmp/downloads/$key/print/night-a4.pdf"
 "${publish[@]}" generate "$folder"
