@@ -75,6 +75,21 @@ Use a line block for verse. Prefix each line with `|` and a space, then add any 
 > | Next stanza
 ```
 
+### Scene and chapter breaks
+
+Use `* * *` on its own line for a scene break. To start a new EPUB section at that same ornament, put an empty `chapter-break` block between paragraphs instead.
+
+```markdown
+The previous section ends here.
+
+::: chapter-break
+:::
+
+The next section begins here.
+```
+
+Both markers display as ∗ ∗ ∗ in all editions. In the EPUB, each `chapter-break` starts a separate file. The table of contents labels the unnamed sections “Section 1”, “Section 2”, and so on. Use a level-one heading such as `# The Crossing` for a visible, named chapter.
+
 ## Private books
 
 The parent repository ignores `private/`. Clone a separate private repository there or initialize one with `git init private`. Create `private/source/` with the same structure as the public library and ignore `.dist/` and `.publish.*/` inside the private repository. Track the sources and generated previews independently with Git.

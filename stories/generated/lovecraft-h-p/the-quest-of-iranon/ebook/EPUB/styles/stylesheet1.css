@@ -1,10 +1,16 @@
-#story p {
+h1.story-section {
+	display: none;
+}
+
+#story p,
+section.story-section p {
 	margin-top: 0;
 	margin-bottom: 0;
 	text-indent: 0;
 }
 
-#story p + p {
+#story p + p,
+section.story-section p + p {
 	text-indent: 1.5em;
 }
 

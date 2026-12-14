@@ -13,6 +13,42 @@ function HorizontalRule()
 	end
 end
 
+local function chapter_break(block)
+	return block.t == "Div" and block.classes:includes("chapter-break") and #block.content == 0
+end
+
+-- Pandoc splits EPUBs at level-one headings and uses their text in both
+-- navigation documents. Keep the generated labels out of the reading text.
+local function section_heading(number)
+	local id = number == 1 and "story" or "story-" .. number
+	return pandoc.Header(1, "Section " .. number, pandoc.Attr(id, { "story-section" }))
+end
+
+local function story_blocks(blocks, title)
+	local result = pandoc.Blocks({})
+	local section = 1
+	for _, block in ipairs(blocks) do
+		if chapter_break(block) then
+			if FORMAT == "epub3" then
+				section = section + 1
+				result:insert(section_heading(section))
+			end
+			result:insert(HorizontalRule())
+		else
+			result:insert(block)
+		end
+	end
+	if FORMAT == "epub3" then
+		if section == 1 then
+			result:insert(1, pandoc.Header(1, title, pandoc.Attr("story")))
+		else
+			result:insert(1, pandoc.Header(2, title, pandoc.Attr("story-title", { "unlisted" })))
+			result:insert(1, section_heading(1))
+		end
+	end
+	return result
+end
+
 function Pandoc(doc)
 	local book = pandoc.json.decode(os.getenv("BOOK"))
 	local lang = book.language
@@ -24,6 +60,7 @@ function Pandoc(doc)
 		return pandoc.MetaInlines({ pandoc.Str(value) })
 	end
 	local title = required(book.title, "title")
+	doc.blocks = story_blocks(doc.blocks, title)
 	doc.meta = pandoc.Meta({
 		title = title,
 		author = required(book.author, "author"),
@@ -44,7 +81,6 @@ function Pandoc(doc)
 		if pandoc.path.exists(notes) then
 			front:extend(pandoc.read(pandoc.system.read_file(notes), "markdown").blocks)
 		end
-		front:insert(pandoc.Header(1, title, pandoc.Attr("story")))
 		front:extend(doc.blocks)
 		doc.blocks = front
 	end
