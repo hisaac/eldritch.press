@@ -5,22 +5,22 @@ exclude = List("stories/**", "private/**", "stories-private/**", "reference/**")
 
 steps {
 	["bom"] = Builtins.byte_order_marker
-	["line-endings"] = Builtins.mixed_line_ending
-	["whitespace"] = Builtins.trailing_whitespace
-	["newlines"] = Builtins.newlines
 	["conflicts"] = Builtins.check_merge_conflict
+	["line-endings"] = Builtins.mixed_line_ending
+	["newlines"] = Builtins.newlines
+	["whitespace"] = Builtins.trailing_whitespace
+	["arbitre"] = Builtins.arbitre
 	["mise"] = (Builtins.mise) {
 		glob = List("mise.toml", "mise-tasks.toml")
+	}
+	["prettier"] = (Builtins.prettier) {
+		glob = List("styles/*.css", ".github/workflows/*.yml")
+	}
+	["stylua"] = (Builtins.stylua) {
+		glob = "scripts/lua/**/*.lua"
 	}
 	["zsh"] {
 		glob = "scripts/**/*.zsh"
 		check = "for script in {{files}}; do zsh -n \"$script\" || exit 1; done"
 	}
-	["stylua"] = (Builtins.stylua) {
-		glob = "scripts/lua/**/*.lua"
-	}
-	["prettier"] = (Builtins.prettier) {
-		glob = List("styles/*.css", ".github/workflows/*.yml")
-	}
-	["actionlint"] = Builtins.actionlint
 }
