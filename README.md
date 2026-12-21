@@ -21,7 +21,7 @@ Mise supplies Pandoc, Typst, yq, Node, and Prettier. Open `stories/.dist/index.h
 
 | Command | Result |
 | --- | --- |
-| `mise run generate` | Refresh the tracked catalog, web pages, HTML and Markdown downloads, and unpacked EPUBs in `stories/generated/`. |
+| `mise run generate` | Refresh the catalog, web pages, HTML and Markdown downloads, unpacked EPUBs, and PDFs in `stories/generated/`. |
 | `mise run dist` | Refresh those same files and build the complete site, packaged EPUBs, and A4, A5, and US Letter PDFs in `stories/.dist/`. |
 | `mise run import-html story.html` | Print a Pandoc Markdown draft to stdout. |
 | `mise run test` | Run both test suites. |
@@ -42,7 +42,9 @@ To preview just one author or story, pass its directory. A partial preview repla
 mise run generate stories/source/lovecraft-h-p/the-tomb
 ```
 
-To refresh individual downloads without replacing the rest of the catalog:
+Each story’s generated directory contains tracked HTML and CommonMark downloads in `web/download/` and Git-ignored A4, A5, and US Letter PDFs in `print/`. Run `mise run dist` for packaged EPUBs.
+
+To refresh individual downloads in both `generated/` and `.dist/` without replacing the rest of the catalog:
 
 ```sh
 mise run generate stories/source/lovecraft-h-p/the-tomb --format epub
@@ -95,7 +97,7 @@ Both markers display as ∗ ∗ ∗ in all editions. In the EPUB, each `chap
 
 ## Private books
 
-The parent repository ignores `private/`. Clone a separate private repository there or initialize one with `git init private`. Create `private/source/` with the same structure as the public library and ignore `.dist/` and `.publish.*/` inside the private repository. Track the sources and generated previews independently with Git.
+The parent repository ignores `private/`. Clone a separate private repository there or initialize one with `git init private`. Create `private/source/` with the same structure as the public library and ignore `.dist/`, `.publish.*/`, and `generated/**/*.pdf` inside the private repository. Track the sources and generated previews independently with Git.
 
 ```sh
 mise run generate-private

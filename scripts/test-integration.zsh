@@ -53,7 +53,12 @@ print 'An *edition* note.' > "$folder/editorial.md"
 gen=$public/generated
 dist=$public/.dist
 key=writer/night
-[[ ! -e $dist ]] || fail 'generate wrote downloads'
+[[ ! -e $dist ]] || fail 'generate created a distribution'
+contains "$gen/$key/web/download/night.md" '**by Fictional Writer**'
+for paper in a4 a5 us-letter; do
+	contains "$gen/$key/web/index.html" "../print/night-$paper.pdf"
+	[[ -s $gen/$key/print/night-$paper.pdf ]] || fail "Missing $paper preview"
+done
 contains "$gen/$key/web/index.html" '../../../../.dist/writer/night/ebook/night.epub'
 contains "$gen/$key/web/index.html" '“Wait…” she said—then <em>left</em>.'
 contains "$gen/$key/web/index.html" 'class="line-block"'
@@ -101,6 +106,7 @@ diff -r "$gen/$key/ebook" "$tmp/epub"
 [[ $(unzip -Z1 "$archive" | sed -n "1p") = mimetype ]] || fail 'EPUB mimetype must be first'
 for paper in a4 a5 us-letter; do
 	contains "$dist/$key/web/index.html" "../print/night-$paper.pdf"
+	cmp "$gen/$key/print/night-$paper.pdf" "$dist/$key/print/night-$paper.pdf"
 	[[ $(head -c 5 "$dist/$key/print/night-$paper.pdf") = '%PDF-' ]] || fail 'Bad PDF'
 done
 
@@ -152,6 +158,8 @@ leftovers=("$public"/.publish.*(N))
 "${publish[@]}" generate "$folder" --format epub
 contains "$gen/$key/ebook/EPUB/text/ch004.xhtml" 'New text.'
 "${publish[@]}" generate "$folder" --format pdf --paper A5
+cmp "$gen/$key/print/night-a5.pdf" "$dist/$key/print/night-a5.pdf"
+cmp "$gen/$key/print/night-a4.pdf" "$tmp/preview/$key/print/night-a4.pdf"
 rm "$dist/$key/print/night-us-letter.pdf"
 "${publish[@]}" generate "$folder" --format pdf --paper US-Letter
 [[ -s $dist/$key/print/night-us-letter.pdf ]] || fail 'Missing US Letter PDF'

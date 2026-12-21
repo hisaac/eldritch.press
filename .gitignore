@@ -5,6 +5,7 @@
 .build/
 .publish.*/
 .dist/
+**/generated/**/*.pdf
 
 # Independently versioned library
 /private/

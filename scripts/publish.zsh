@@ -134,7 +134,7 @@ generate_story() {
 
 	if [[ $format = html ]]; then write_web; fi
 	if [[ $format != pdf ]]; then write_epub; fi
-	if [[ $mode = dist || $format = pdf ]]; then write_pdfs; fi
+	if [[ $format != epub ]]; then write_pdfs; fi
 }
 
 # The staging tree is Git-ignored, but its generated HTML needs formatting.
@@ -158,7 +158,7 @@ write_web() {
 	format_files "$web/index.html" "$web/download/$slug.html"
 	if [[ $mode = dist ]]; then
 		cp -R "$web" "$site/$key/web"
-		# Only the header links change when downloads become siblings of web/.
+		# Only the packaged EPUB link changes in the distribution.
 		local page=$(<"$web/index.html")
 		local header=${page%%</header>*}
 		print -r -- "${header//"$downloads"/..}${page#"$header"}" > "$site/$key/web/index.html"
@@ -179,12 +179,13 @@ write_epub() {
 }
 
 write_pdfs() {
-	local paper
-	mkdir -p "$site/$key/print"
+	local paper print_dir=$generated/$key/print
+	mkdir -p "$print_dir"
 	for paper in "${papers[@]}"; do
 		pandoc "$md" "${common[@]}" --template=templates/story.typst --pdf-engine=typst \
-			--pdf-engine-opt="--input=paper=$paper" --output="$site/$key/print/$slug-$paper.pdf"
+			--pdf-engine-opt="--input=paper=$paper" --output="$print_dir/$slug-$paper.pdf"
 	done
+	if [[ $mode = dist || $format = pdf ]]; then cp -R "$print_dir" "$site/$key/print"; fi
 }
 
 write_catalog() {
@@ -205,6 +206,10 @@ install_downloads() {
 	for key in "${keys[@]}"; do
 		if [[ $format = epub ]]; then
 			install_output "$generated/$key/ebook" "$library/generated/$key/ebook"
+		else
+			for file in "$generated/$key/print"/*.pdf; do
+				install_output "$file" "$library/generated/$key/print/${file:t}"
+			done
 		fi
 		for file in "$site/$key"/**/*(.); do
 			install_output "$file" "$library/.dist/${file#$site/}"
