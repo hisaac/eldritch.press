@@ -6,7 +6,7 @@ setopt pipefail
 main() {
 	# Zsh makes these locals available to the helpers called below.
 	local mode directory='' format=html library selected metadata generated site
-	local -a papers=(a4 a5) books keys
+	local -a papers books keys
 	local -x CATALOG
 	local -x SOURCE_DATE_EPOCH=1795046400  # Fixed EPUB edition date, 2026-11-19 UTC.
 
@@ -37,6 +37,7 @@ fail() {
 }
 
 parse_arguments() {
+	papers=(a4 a5 us-letter)
 	mode=${1:-}
 	[[ -n $mode ]] || fail "Expected generate or dist"
 	shift
@@ -48,7 +49,7 @@ parse_arguments() {
 				shift
 				;;
 			--paper)
-				(( $# > 1 )) || fail "Expected A4 or A5"
+				[[ -n ${2:-} ]] || fail "Expected A4, A5, or US-Letter"
 				papers=(${2:l})
 				shift
 				;;
@@ -63,7 +64,7 @@ parse_arguments() {
 
 	[[ $format = (html|pdf|epub) ]] || fail "Unknown format: $format"
 	if (( $#papers == 1 )); then
-		[[ $format = pdf && $papers[1] = (a4|a5) ]] || fail "Use --paper A4 or A5 with --format pdf"
+		[[ $format = pdf && $papers[1] = (a4|a5|us-letter) ]] || fail "Use --paper A4, A5, or US-Letter with --format pdf"
 	fi
 	[[ $mode = generate || ( $mode = dist && $format = html ) ]] || fail "Expected generate or dist"
 	directory=${directory:-stories}
@@ -151,6 +152,7 @@ write_web() {
 		options+=(--variable=public-domain)
 	fi
 	mkdir -p "$web/download"
+	cp "$md" "$web/download/$slug.md"
 	pandoc "$md" "${common[@]}" "${options[@]}" --variable="downloads:$downloads" --output="$web/index.html"
 	pandoc "$md" "${common[@]}" "${options[@]}" --variable="offline:$(<styles/standalone.css)" --output="$web/download/$slug.html"
 	format_files "$web/index.html" "$web/download/$slug.html"

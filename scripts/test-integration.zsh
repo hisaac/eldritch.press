@@ -73,7 +73,10 @@ if grep -Eq '<header>|<footer>|<link ' "$gen/$key/web/download/night.html"; then
 cp -R "$gen" "$tmp/preview"
 "${publish[@]}" dist "$public"
 diff -r "$tmp/preview" "$gen"
-contains "$dist/$key/web/index.html" '../print/night-a4.pdf'
+for root in "$gen" "$dist"; do
+	contains "$root/$key/web/index.html" 'href="download/night.md" download'
+	cmp "$folder/night.md" "$root/$key/web/download/night.md"
+done
 contains "$dist/$key/web/index.html" '../ebook/night.epub'
 cmp "$gen/$key/web/download/night.html" "$dist/$key/web/download/night.html"
 contains "$gen/$key/ebook/EPUB/nav.xhtml" 'epub:type="bodymatter"'
@@ -85,7 +88,8 @@ archive=$dist/$key/ebook/night.epub
 unzip -q "$archive" -d "$tmp/epub"
 diff -r "$gen/$key/ebook" "$tmp/epub"
 [[ $(unzip -Z1 "$archive" | sed -n "1p") = mimetype ]] || fail 'EPUB mimetype must be first'
-for paper in a4 a5; do
+for paper in a4 a5 us-letter; do
+	contains "$dist/$key/web/index.html" "../print/night-$paper.pdf"
 	[[ $(head -c 5 "$dist/$key/print/night-$paper.pdf") = '%PDF-' ]] || fail 'Bad PDF'
 done
 
@@ -137,6 +141,9 @@ leftovers=("$public"/.publish.*(N))
 "${publish[@]}" generate "$folder" --format epub
 contains "$gen/$key/ebook/EPUB/text/ch004.xhtml" 'New text.'
 "${publish[@]}" generate "$folder" --format pdf --paper A5
+rm "$dist/$key/print/night-us-letter.pdf"
+"${publish[@]}" generate "$folder" --format pdf --paper US-Letter
+[[ -s $dist/$key/print/night-us-letter.pdf ]] || fail 'Missing US Letter PDF'
 cmp "$dist/$key/print/night-a4.pdf" "$tmp/downloads/$key/print/night-a4.pdf"
 "${publish[@]}" generate "$folder"
 [[ ! -e $gen/writer/apple ]] || fail 'Stale preview'

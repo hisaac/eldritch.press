@@ -2,7 +2,7 @@
 
 A little repo where I'm converting H.P. Lovecraft stories in the public domain to Markdown syntax.
 
-Mise runs the Zsh publishing scripts. Pandoc reads each story as Markdown and writes the web page, standalone HTML download, EPUB, and both PDF sizes. Typst is Pandoc’s PDF engine. Each publication contains one story.
+Mise runs the Zsh publishing scripts. Pandoc reads each story as Markdown and writes the web page, standalone HTML download, EPUB, and three PDF sizes. The publisher also copies the original Markdown file unchanged to `web/download/<story>.md`. Typst is Pandoc’s PDF engine. Each publication contains one story.
 
 ## Getting started
 
@@ -21,8 +21,8 @@ Mise supplies Pandoc, Typst, yq, Node, and Prettier. Open `stories/.dist/index.h
 
 | Command | Result |
 | --- | --- |
-| `mise run generate` | Refresh the tracked catalog, web pages, HTML downloads, and unpacked EPUBs in `stories/generated/`. |
-| `mise run dist` | Refresh those same files and build the complete site, packaged EPUBs, and A4/A5 PDFs in `stories/.dist/`. |
+| `mise run generate` | Refresh the tracked catalog, web pages, HTML and Markdown downloads, and unpacked EPUBs in `stories/generated/`. |
+| `mise run dist` | Refresh those same files and build the complete site, packaged EPUBs, and A4, A5, and US Letter PDFs in `stories/.dist/`. |
 | `mise run import-html story.html` | Print a Pandoc Markdown draft to stdout. |
 | `mise run test` | Run both test suites. |
 | `mise run test-unit` | Run unit tests. |
@@ -47,9 +47,10 @@ To refresh individual downloads without replacing the rest of the catalog:
 ```sh
 mise run generate stories/source/lovecraft-h-p/the-tomb --format epub
 mise run generate stories/source/lovecraft-h-p/the-tomb --format pdf --paper A5
+mise run generate stories/source/lovecraft-h-p/the-tomb --format pdf --paper US-Letter
 ```
 
-Omit `--paper` to compile both sizes. The EPUB command also refreshes the book’s unpacked review files. PDF production goes straight through Pandoc’s Typst engine, so there is no tracked intermediate `story.typ`.
+Omit `--paper` to compile all three sizes. The EPUB command also refreshes the book’s unpacked review files. PDF production goes straight through Pandoc’s Typst engine, so there is no tracked intermediate `story.typ`.
 
 ## Editing stories
 
