@@ -46,13 +46,13 @@ Each story in `stories/generated/<author>/<story>/` has five format directories:
 
 | Directory | Contents |
 | --- | --- |
-| `ebook/` | Unpacked EPUB sources |
-| `print/` | Git-ignored PDFs named `<story>-a4.pdf`, `<story>-a5.pdf`, and `<story>-us-letter.pdf` |
-| `md/` | CommonMark download, `<story>.md` |
+| `epub/` | Unpacked EPUB sources |
+| `pdf/` | Git-ignored PDFs named `<story>-a4.pdf`, `<story>-a5.pdf`, and `<story>-us-letter.pdf` |
+| `markdown/` | CommonMark download, `<story>.md` |
 | `web/` | Story page, `index.html` |
 | `html/` | Standalone HTML download, `<story>.html` |
 
-`mise run dist` uses the same layout in `stories/.dist/`, with a packaged `<story>.epub` in `ebook/`.
+`mise run dist` uses the same layout in `stories/.dist/`, with a packaged `<story>.epub` in `epub/`.
 
 To refresh individual downloads in both `generated/` and `.dist/` without replacing the rest of the catalog:
 

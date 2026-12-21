@@ -54,12 +54,12 @@ gen=$public/generated
 dist=$public/.dist
 key=writer/night
 [[ ! -e $dist ]] || fail 'generate created a distribution'
-contains "$gen/$key/md/night.md" '**by Fictional Writer**'
+contains "$gen/$key/markdown/night.md" '**by Fictional Writer**'
 for paper in a4 a5 us-letter; do
-	contains "$gen/$key/web/index.html" "../print/night-$paper.pdf"
-	[[ -s $gen/$key/print/night-$paper.pdf ]] || fail "Missing $paper preview"
+	contains "$gen/$key/web/index.html" "../pdf/night-$paper.pdf"
+	[[ -s $gen/$key/pdf/night-$paper.pdf ]] || fail "Missing $paper preview"
 done
-contains "$gen/$key/web/index.html" '../../../../.dist/writer/night/ebook/night.epub'
+contains "$gen/$key/web/index.html" '../../../../.dist/writer/night/epub/night.epub'
 contains "$gen/$key/web/index.html" '“Wait…” she said—then <em>left</em>.'
 contains "$gen/$key/web/index.html" 'class="line-block"'
 contains "$gen/$key/web/index.html" '<footer>'
@@ -80,13 +80,13 @@ cp -R "$gen" "$tmp/preview"
 "${publish[@]}" dist "$public"
 diff -r "$tmp/preview" "$gen"
 for root in "$gen" "$dist"; do
-	contains "$root/$key/web/index.html" 'href="../md/night.md" download'
+	contains "$root/$key/web/index.html" 'href="../markdown/night.md" download'
 	contains "$root/$key/web/index.html" 'href="../html/night.html" download'
 	[[ ! -e $root/$key/web/download ]] || fail 'Unexpected nested download directory'
 done
-cmp "$gen/$key/md/night.md" "$dist/$key/md/night.md"
+cmp "$gen/$key/markdown/night.md" "$dist/$key/markdown/night.md"
 rendered="$tmp/commonmark.html"
-pandoc --from=commonmark --to=html5 --wrap=none "$dist/$key/md/night.md" --output="$rendered"
+pandoc --from=commonmark --to=html5 --wrap=none "$dist/$key/markdown/night.md" --output="$rendered"
 contains "$rendered" '<h1>Night &amp; Day</h1>'
 contains "$rendered" '<strong>by Fictional Writer</strong>'
 contains "$rendered" '“Wait…” she said—then <em>left</em>.'
@@ -95,21 +95,21 @@ contains "$rendered" 'Second line</p>'
 [[ $(grep -Fc '<hr />' "$rendered") == 3 ]] || fail 'Expected scene, chapter, and footer breaks'
 contains "$rendered" '<h1>A named chapter</h1>'
 contains "$rendered" '<a href="https://eldritch.press/">Eldritch Press</a>'
-contains "$dist/$key/web/index.html" '../ebook/night.epub'
+contains "$dist/$key/web/index.html" '../epub/night.epub'
 cmp "$gen/$key/html/night.html" "$dist/$key/html/night.html"
-contains "$gen/$key/ebook/EPUB/nav.xhtml" 'epub:type="bodymatter"'
-contains "$gen/$key/ebook/EPUB/text/ch001.xhtml" '<em>edition</em>'
-contains "$gen/$key/ebook/EPUB/text/ch002.xhtml" 'class="line-block"'
-contains "$gen/$key/ebook/EPUB/text/ch002.xhtml" 'role="separator"'
-contains "$gen/$key/ebook/EPUB/text/ch002.xhtml" '∗ ∗ ∗'
-archive=$dist/$key/ebook/night.epub
+contains "$gen/$key/epub/EPUB/nav.xhtml" 'epub:type="bodymatter"'
+contains "$gen/$key/epub/EPUB/text/ch001.xhtml" '<em>edition</em>'
+contains "$gen/$key/epub/EPUB/text/ch002.xhtml" 'class="line-block"'
+contains "$gen/$key/epub/EPUB/text/ch002.xhtml" 'role="separator"'
+contains "$gen/$key/epub/EPUB/text/ch002.xhtml" '∗ ∗ ∗'
+archive=$dist/$key/epub/night.epub
 unzip -q "$archive" -d "$tmp/epub"
-diff -r "$gen/$key/ebook" "$tmp/epub"
+diff -r "$gen/$key/epub" "$tmp/epub"
 [[ $(unzip -Z1 "$archive" | sed -n "1p") = mimetype ]] || fail 'EPUB mimetype must be first'
 for paper in a4 a5 us-letter; do
-	contains "$dist/$key/web/index.html" "../print/night-$paper.pdf"
-	cmp "$gen/$key/print/night-$paper.pdf" "$dist/$key/print/night-$paper.pdf"
-	[[ $(head -c 5 "$dist/$key/print/night-$paper.pdf") = '%PDF-' ]] || fail 'Bad PDF'
+	contains "$dist/$key/web/index.html" "../pdf/night-$paper.pdf"
+	cmp "$gen/$key/pdf/night-$paper.pdf" "$dist/$key/pdf/night-$paper.pdf"
+	[[ $(head -c 5 "$dist/$key/pdf/night-$paper.pdf") = '%PDF-' ]] || fail 'Bad PDF'
 done
 
 epub=$tmp/epub/EPUB
@@ -121,7 +121,7 @@ contains "$epub/text/ch002.xhtml" 'Another scene.'
 contains "$epub/text/ch003.xhtml" '∗ ∗ ∗'
 contains "$epub/text/ch003.xhtml" 'Second section.'
 contains "$epub/text/ch004.xhtml" 'Last scene.'
-[[ ! -e $gen/writer/apple/ebook/EPUB/text/ch003.xhtml ]] || fail 'Ordinary scene break split the EPUB'
+[[ ! -e $gen/writer/apple/epub/EPUB/text/ch003.xhtml ]] || fail 'Ordinary scene break split the EPUB'
 
 cp -R "$dist" "$tmp/downloads"
 "${publish[@]}" dist "$private"
@@ -158,14 +158,14 @@ leftovers=("$public"/.publish.*(N))
 (( ! $#leftovers )) || fail 'Staging files left behind'
 
 "${publish[@]}" generate "$folder" --format epub
-contains "$gen/$key/ebook/EPUB/text/ch004.xhtml" 'New text.'
+contains "$gen/$key/epub/EPUB/text/ch004.xhtml" 'New text.'
 "${publish[@]}" generate "$folder" --format pdf --paper A5
-cmp "$gen/$key/print/night-a5.pdf" "$dist/$key/print/night-a5.pdf"
-cmp "$gen/$key/print/night-a4.pdf" "$tmp/preview/$key/print/night-a4.pdf"
-rm "$dist/$key/print/night-us-letter.pdf"
+cmp "$gen/$key/pdf/night-a5.pdf" "$dist/$key/pdf/night-a5.pdf"
+cmp "$gen/$key/pdf/night-a4.pdf" "$tmp/preview/$key/pdf/night-a4.pdf"
+rm "$dist/$key/pdf/night-us-letter.pdf"
 "${publish[@]}" generate "$folder" --format pdf --paper US-Letter
-[[ -s $dist/$key/print/night-us-letter.pdf ]] || fail 'Missing US Letter PDF'
-cmp "$dist/$key/print/night-a4.pdf" "$tmp/downloads/$key/print/night-a4.pdf"
+[[ -s $dist/$key/pdf/night-us-letter.pdf ]] || fail 'Missing US Letter PDF'
+cmp "$dist/$key/pdf/night-a4.pdf" "$tmp/downloads/$key/pdf/night-a4.pdf"
 "${publish[@]}" generate "$folder"
 [[ ! -e $gen/writer/apple ]] || fail 'Stale preview'
 print 'Publishing tests passed.'

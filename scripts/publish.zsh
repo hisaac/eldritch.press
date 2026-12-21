@@ -151,13 +151,13 @@ write_web() {
 	if [[ $library = "${PWD:A}/stories" ]]; then
 		options+=(--variable=public-domain)
 	fi
-	mkdir -p "$output"/{web,html,md}
-	pandoc "$md" "${common[@]}" --to=commonmark --template=templates/story.md --output="$output/md/$slug.md"
+	mkdir -p "$output"/{web,html,markdown}
+	pandoc "$md" "${common[@]}" --to=commonmark --template=templates/story.md --output="$output/markdown/$slug.md"
 	pandoc "$md" "${common[@]}" "${options[@]}" --variable="downloads:$downloads" --output="$output/web/index.html"
 	pandoc "$md" "${common[@]}" "${options[@]}" --variable="offline:$(<styles/standalone.css)" --output="$output/html/$slug.html"
 	format_files "$output/web/index.html" "$output/html/$slug.html"
 	if [[ $mode = dist ]]; then
-		cp -R "$output"/{web,html,md} "$site/$key/"
+		cp -R "$output"/{web,html,markdown} "$site/$key/"
 		# Only the packaged EPUB link changes in the distribution.
 		local page=$(<"$output/web/index.html")
 		local header=${page%%</header>*}
@@ -166,26 +166,26 @@ write_web() {
 }
 
 write_epub() {
-	local tree=$generated/$key/ebook
+	local tree=$generated/$key/epub
 	local -a options=() archive=()
 	mkdir -p "$tree"
 	if [[ -f $folder/cover.png ]]; then options+=(--epub-cover-image="$folder/cover.png"); fi
 	pandoc "$md" "${common[@]}" --to=epub3 --css=styles/ebook.css "${options[@]}" --output="$work/raw.epub"
 	if [[ $mode = dist || $format = epub ]]; then
-		mkdir -p "$site/$key/ebook"
-		archive=("$site/$key/ebook/$slug.epub")
+		mkdir -p "$site/$key/epub"
+		archive=("$site/$key/epub/$slug.epub")
 	fi
 	pandoc lua scripts/lua/epub.lua "$work/raw.epub" "$tree" "${archive[@]}"
 }
 
 write_pdfs() {
-	local paper print_dir=$generated/$key/print
-	mkdir -p "$print_dir"
+	local paper pdf_dir=$generated/$key/pdf
+	mkdir -p "$pdf_dir"
 	for paper in "${papers[@]}"; do
 		pandoc "$md" "${common[@]}" --template=templates/story.typst --pdf-engine=typst \
-			--pdf-engine-opt="--input=paper=$paper" --output="$print_dir/$slug-$paper.pdf"
+			--pdf-engine-opt="--input=paper=$paper" --output="$pdf_dir/$slug-$paper.pdf"
 	done
-	if [[ $mode = dist || $format = pdf ]]; then cp -R "$print_dir" "$site/$key/print"; fi
+	if [[ $mode = dist || $format = pdf ]]; then cp -R "$pdf_dir" "$site/$key/pdf"; fi
 }
 
 write_catalog() {
@@ -205,10 +205,10 @@ install_downloads() {
 	local key file
 	for key in "${keys[@]}"; do
 		if [[ $format = epub ]]; then
-			install_output "$generated/$key/ebook" "$library/generated/$key/ebook"
+			install_output "$generated/$key/epub" "$library/generated/$key/epub"
 		else
-			for file in "$generated/$key/print"/*.pdf; do
-				install_output "$file" "$library/generated/$key/print/${file:t}"
+			for file in "$generated/$key/pdf"/*.pdf; do
+				install_output "$file" "$library/generated/$key/pdf/${file:t}"
 			done
 		fi
 		for file in "$site/$key"/**/*(.); do
