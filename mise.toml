@@ -1,16 +1,17 @@
+[bootstrap.packages]
+zsh = "latest"
+
 [tools]
-actionlint = "latest"
+arbitre = "latest"
 hk = "latest"
 node = "latest"
 pandoc = "latest"
 pkl = "latest"
 prettier = "latest"
+shellcheck = "latest"
 stylua = "latest"
 typst = "latest"
 yq = "latest"
 
 [task_config]
 includes = ["mise-tasks.toml"]
-
-[bootstrap.packages]
-zsh = "latest"

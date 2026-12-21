@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/jdx/arbitre/main/schema/arbitre-config.json
+
+# Rules are enabled by profile, and each profile includes the one before it.
+# - "correctness" is what actionlint checks plus the bug detectors of arbitre.
+# - "default" adds the security posture and policy rules worth failing a build on.
+# - "pedantic" adds the noisy and opinionated rules. The --profile flag overrides this.
+# See https://arbitre.jdx.dev/rules for all rule IDs.
+profile: correctness
