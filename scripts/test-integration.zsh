@@ -57,15 +57,18 @@ key=writer/night
 contains "$gen/$key/web/index.html" '../../../../.dist/writer/night/ebook/night.epub'
 contains "$gen/$key/web/index.html" '“Wait…” she said—then <em>left</em>.'
 contains "$gen/$key/web/index.html" 'class="line-block"'
+contains "$gen/$key/web/index.html" '<footer>'
+contains "$gen/$key/web/index.html" 'href="../../../index.html">Back to all stories</a>'
 for page in "$gen/$key/web/index.html" "$gen/$key/web/download/night.html"; do
-	contains "$page" 'role="separator"'
-	[[ $(grep -Fc '∗ ∗ ∗' "$page") == 2 ]] || fail 'Expected both ornaments'
+	[[ $(grep -Fc 'role="separator"' "$page") == 2 ]] || fail 'Expected both scene breaks'
 	contains "$page" 'A named chapter'
 done
+contains "$gen/$key/web/index.html" 'aria-hidden="true">∗ ∗ ∗</div>'
+[[ $(grep -Fc '∗ ∗ ∗' "$gen/$key/web/download/night.html") == 2 ]] || fail 'Unexpected standalone ornament count'
 contains "$gen/$key/web/index.html" '<html lang="fr">'
 contains "$gen/writer/apple/web/index.html" '<html lang="en">'
 contains "$gen/$key/web/download/night.html" '<style>'
-if grep -Eq '<header>|<link ' "$gen/$key/web/download/night.html"; then fail 'Standalone page depends on site'; fi
+if grep -Eq '<header>|<footer>|<link ' "$gen/$key/web/download/night.html"; then fail 'Standalone page depends on site'; fi
 [[ $(<"$gen/index.html") = *Apple*'Night &amp; Day'* ]] || fail 'Wrong catalog order or escaping'
 cp -R "$gen" "$tmp/preview"
 "${publish[@]}" dist "$public"
@@ -100,6 +103,7 @@ contains "$epub/text/ch004.xhtml" 'Last scene.'
 cp -R "$dist" "$tmp/downloads"
 "${publish[@]}" dist "$private"
 contains "$private/.dist/index.html" Secret
+if grep -Fq 'in the public domain' "$private/.dist/$key/web/index.html"; then fail 'Private story marked public domain'; fi
 reject "${publish[@]}" dist "$folder"
 reject "${publish[@]}" generate "$gen"
 mkdir "$tmp/linked"

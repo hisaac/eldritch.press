@@ -1,12 +1,14 @@
 body {
-	font-size: 1.125rem;
-	line-height: 1.6;
-	max-width: 66ch;
+	font-family: system-ui, sans-serif;
+	font-size: calc(0.875rem + 0.25vw);
+	line-height: 1.5;
+	max-width: 60ch;
 	margin: 3rem auto;
 	padding: 0 1rem;
 }
 
 hgroup {
+	text-align: center;
 	margin-bottom: 2rem;
 }
 
@@ -22,14 +24,13 @@ hgroup h1 {
 	white-space: nowrap;
 }
 
-.cover {
-	display: block;
-	max-width: 100%;
-	height: auto;
-	margin: 2rem auto 0;
+body > footer {
+	margin-top: 2rem;
+	font-size: 1rem;
 }
 
 body > header p,
+body > footer p,
 main p {
 	margin-block: 0;
 }
@@ -68,7 +69,8 @@ main p + p {
 		margin-block: 0 !important;
 	}
 
-	body > header {
+	body > header,
+	body > footer {
 		display: none !important;
 	}
 

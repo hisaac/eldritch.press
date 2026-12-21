@@ -147,11 +147,10 @@ write_web() {
 	local web=$generated/$key/web
 	local downloads="../../../../.dist/$key"
 	local -a options=(--to=html5 --template=templates/story.html --variable="slug:$slug")
-	mkdir -p "$web/download"
-	if [[ -f $folder/cover.png ]]; then
-		cp "$folder/cover.png" "$web/"
-		options+=(--variable=cover)
+	if [[ $library = "${PWD:A}/stories" ]]; then
+		options+=(--variable=public-domain)
 	fi
+	mkdir -p "$web/download"
 	pandoc "$md" "${common[@]}" "${options[@]}" --variable="downloads:$downloads" --output="$web/index.html"
 	pandoc "$md" "${common[@]}" "${options[@]}" --variable="offline:$(<styles/standalone.css)" --output="$web/download/$slug.html"
 	format_files "$web/index.html" "$web/download/$slug.html"

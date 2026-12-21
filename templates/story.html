@@ -16,14 +16,12 @@
 		$if(downloads)$
 		<header>
 			<nav aria-label="Story navigation">
-				<a href="../../../index.html">Eldritch Press</a>
+				<h1><a href="../../../index.html">Eldritch Press</a></h1>
 			</nav>
 			<p class="downloads">
 				Download this story: <a href="download/$slug$.html" download>html</a> · <a href="$downloads$/ebook/$slug$.epub" download>epub</a> · <a href="$downloads$/print/$slug$-a4.pdf" download>pdf (A4)</a> · <a href="$downloads$/print/$slug$-a5.pdf" download>pdf (A5)</a>
 			</p>
-			$if(cover)$
-			<img class="cover" src="cover.png" alt="Cover of $pagetitle$" />
-			$endif$
+			<hr />
 		</header>
 		$endif$
 		<main>
@@ -31,7 +29,19 @@
 				<h1>$title$</h1>
 				<p class="byline">by $author$</p>
 			</hgroup>
+			$if(downloads)$
+			<div class="scene-break" aria-hidden="true">∗ ∗ ∗</div>
+			$endif$
 			$body$
 		</main>
+		$if(downloads)$
+		<footer>
+			<hr />
+			<a href="../../../index.html">Back to all stories</a>
+			$if(public-domain)$
+			<p>This story’s text and this web page are in the public domain.</p>
+			$endif$
+		</footer>
+		$endif$
 	</body>
 </html>
