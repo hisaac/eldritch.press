@@ -75,6 +75,7 @@ contains "$gen/$key/web/index.html" '<html lang="fr">'
 contains "$gen/writer/apple/web/index.html" '<html lang="en">'
 contains "$gen/$key/html/night.html" '<style>'
 if grep -Eq '<header>|<footer>|<link ' "$gen/$key/html/night.html"; then fail 'Standalone page depends on site'; fi
+contains "$gen/index.html" '<h1><a href="https://eldritch.press/">Eldritch Press</a></h1>'
 [[ $(<"$gen/index.html") = *Apple*'Night &amp; Day'* ]] || fail 'Wrong catalog order or escaping'
 cp -R "$gen" "$tmp/preview"
 "${publish[@]}" dist "$public"
