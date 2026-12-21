@@ -2,7 +2,8 @@
 # Exercise the real commands against isolated, fictional libraries.
 set -eu
 setopt pipefail
-tmp=$(mktemp -d "$PWD/.publish.XXXXXXXX")
+mkdir -p .build
+tmp=$(mktemp -d "$PWD/.build/test.XXXXXXXX")
 trap 'rm -rf -- "$tmp"' EXIT ZERR
 publish=(zsh scripts/publish.zsh)
 fail() { print -u2 -r -- "Test failed: $*"; exit 1; }
@@ -150,16 +151,16 @@ cp "$tmp/book.yaml" "$folder/book.yaml"
 mkdir "$tmp/bin"
 cat > "$tmp/bin/mv" <<'SH'
 #!/bin/sh
-case "$1" in */.publish.*/dist) exit 1 ;; esac
+case "$1" in */.build/.publish.*/dist) dirname "$1" > "$STAGING_LOG"; exit 1 ;; esac
 exec /bin/mv "$@"
 SH
 chmod +x "$tmp/bin/mv"
 print 'New text.' >> "$folder/night.md"
-PATH="$tmp/bin:$PATH" reject "${publish[@]}" dist "$public"
+STAGING_LOG="$tmp/staging" PATH="$tmp/bin:$PATH" reject "${publish[@]}" dist "$public"
 diff -r "$tmp/preview" "$gen"
 diff -r "$tmp/downloads" "$dist"
-leftovers=("$public"/.publish.*(N))
-(( ! $#leftovers )) || fail 'Staging files left behind'
+[[ -s $tmp/staging ]] || fail 'Expected staging under .build'
+[[ ! -e $(<"$tmp/staging") ]] || fail 'Staging files left behind'
 
 "${publish[@]}" generate "$folder" --format epub
 contains "$gen/$key/epub/EPUB/text/ch004.xhtml" 'New text.'

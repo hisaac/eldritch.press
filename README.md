@@ -42,6 +42,8 @@ To preview just one author or story, pass its directory. A partial preview repla
 mise run generate stories/source/lovecraft-h-p/the-tomb
 ```
 
+Publishing and integration tests keep temporary files in the Git-ignored `.build/` directory at the project root. Each run cleans up its own subdirectory.
+
 Each story in `stories/generated/<author>/<story>/` has five format directories:
 
 | Directory | Contents |
@@ -107,7 +109,7 @@ Both markers display as ∗ ∗ ∗ in all editions. In the EPUB, each `chap
 
 ## Private books
 
-The parent repository ignores `private/`. Clone a separate private repository there or initialize one with `git init private`. Create `private/source/` with the same structure as the public library and ignore `.dist/`, `.publish.*/`, and `generated/**/*.pdf` inside the private repository. Track the sources and generated previews independently with Git.
+The parent repository ignores `private/`. Clone a separate private repository there or initialize one with `git init private`. Create `private/source/` with the same structure as the public library and ignore `.dist/` and `generated/**/*.pdf` inside the private repository. Track the sources and generated previews independently with Git.
 
 ```sh
 mise run generate-private
