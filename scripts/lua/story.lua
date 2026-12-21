@@ -1,4 +1,4 @@
--- Read the same literal metadata for HTML, EPUB and Typst. The sidecar wins
+-- Read the same literal metadata for every format. The sidecar wins
 -- over any front matter in the story itself.
 
 function HorizontalRule()
@@ -25,6 +25,12 @@ local function section_heading(number)
 end
 
 local function story_blocks(blocks, title)
+	if FORMAT == "markdown" then
+		-- Keep source punctuation, spacing, and chapter markers intact.
+		-- The template supplies the newline after $body$.
+		local source = pandoc.system.read_file(PANDOC_STATE.input_files[1]):gsub("\n$", "")
+		return pandoc.Blocks({ pandoc.RawBlock("markdown", source) })
+	end
 	local result = pandoc.Blocks({})
 	local section = 1
 	for _, block in ipairs(blocks) do

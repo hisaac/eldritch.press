@@ -65,7 +65,7 @@ language: en
 
 Language defaults to English. Add `cover.png` for the EPUB cover and `editorial.md` for additional EPUB front matter. The standalone HTML file at `web/download/<story>.html` contains the title, byline, prose, and inline CSS. It omits site navigation and the cover.
 
-The Markdown download at `web/download/<story>.md` adds the title and byline from `book.yaml` above the unchanged story text and a link to the Eldritch Press home page below it.
+Edit `templates/story.md` to change the layout of Markdown downloads. Pandoc fills in `$title$` and `$author$` from `book.yaml` and inserts the original Markdown at `$body$`. The template ends with a link to the Eldritch Press home page.
 
 The importer leaves the original HTML untouched. Review the draft for decorative images or other source-specific markup. Keep ordinary paragraphs on one line. Pandoc converts typographic punctuation to Markdown shorthand on import and restores it when publishing.
 
