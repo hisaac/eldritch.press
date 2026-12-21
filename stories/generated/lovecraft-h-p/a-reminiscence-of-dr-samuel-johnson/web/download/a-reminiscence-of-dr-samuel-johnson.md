@@ -1,3 +1,7 @@
+# A Reminiscence of Dr. Samuel Johnson
+
+by H. P. Lovecraft
+
 The Privilege of Reminiscence, however rambling or tiresome, is one generally allow'd to the very aged; indeed, 'tis frequently by means of such Recollections that the obscure occurrences of History, and the lesser Anecdotes of the Great, are transmitted to Posterity.
 
 Tho' many of my readers have at times observ'd and remark'd a Sort of antique Flow in my Stile of Writing, it hath pleased me to pass amongst the Members of this Generation as a young Man, giving out the Fiction that I was born in 1890, in *America*. I am now, however, resolv'd to unburthen myself of a Secret which I have hitherto kept thro' Dread of Incredulity; and to impart to the Publick a true knowledge of my long years, in order to gratifie their taste for authentick Information of an Age with whose famous Personages I was on familiar Terms. Be it then known that I was born on the family Estate in *Devonshire*, of the 10th day of August, 1690 (or in the new *Gregorian* Stile of Reckoning, the 20th of August), being therefore now in my 228th year. Coming early to *London*, I saw as a Child many of the celebrated Men of King *William's* Reign, including the lamented Mr. *Dryden*, who sat much at the Tables of *Will's* Coffee-House. With Mr. *Addison* and Dr. *Swift* I later became very well acquainted, and was an even more familiar Friend to Mr. *Pope*, whom I knew and respected till the Day of his Death. But since it is of my more recent Associate, the late Dr. *Johnson*, that I am at this time desir'd to write; I will pass over my Youth for the present.
@@ -31,3 +35,7 @@ I ask'd the Doctor, if he had ever try'd making Sense of this Piece; and upon hi
 On shewing this to Dr. *Johnson*, he said, "Sir, you have straightened out the Feet, but you have put neither Wit nor Poetry into the Lines."
 
 It wou'd afford me Gratification to tell more of my Experiences with Dr. *Johnson* and his circle of Wits; but I am an old Man, and easily fatigued. I seem to ramble along without much Logick or Continuity when I endeavour to recall the Past; and fear I light upon but few Incidents which others have not before discuss'd. Shou'd my present Recollections meet with Favour, I might later set down some further Anecdotes of old Times of which I am the only Survivor. I recall many things of *Sam Johnson* and his Club, having kept up my Membership in the Latter long after the Doctor's Death, at which I sincerely mourn'd. I remember how *John Burgoyne*, Esq., the General, whose Dramatick and Poetical Works were printed after his Death, was blackballed by three Votes; probably because of his unfortunate Defeat in the *American* War, at *Saratoga*. Poor *John*! His Son fared better, I think, and was made a Baronet. But I am very tired. I am old, very old, and it is Time for my Afternoon Nap.
+
+---
+
+[Eldritch Press](https://eldritch.press/)

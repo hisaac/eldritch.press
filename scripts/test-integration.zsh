@@ -73,9 +73,14 @@ if grep -Eq '<header>|<footer>|<link ' "$gen/$key/web/download/night.html"; then
 cp -R "$gen" "$tmp/preview"
 "${publish[@]}" dist "$public"
 diff -r "$tmp/preview" "$gen"
+{
+	print -r -- $'# Night & Day\n\nby Fictional Writer\n'
+	cat "$folder/night.md"
+	print -r -- $'\n---\n\n[Eldritch Press](https://eldritch.press/)'
+} > "$tmp/expected.md"
 for root in "$gen" "$dist"; do
 	contains "$root/$key/web/index.html" 'href="download/night.md" download'
-	cmp "$folder/night.md" "$root/$key/web/download/night.md"
+	diff -u "$tmp/expected.md" "$root/$key/web/download/night.md"
 done
 contains "$dist/$key/web/index.html" '../ebook/night.epub'
 cmp "$gen/$key/web/download/night.html" "$dist/$key/web/download/night.html"

@@ -1,3 +1,7 @@
+# The Tomb
+
+by H. P. Lovecraft
+
 > Sedibus ut saltem placidis in morte quiescam.\
 > —Virgil
 
@@ -72,3 +76,7 @@ As the phantom of the burning house faded, I found myself screaming and struggli
 On the following day I was brought to this room with the barred windows, but I have been kept informed of certain things through an aged and simple-minded servitor, for whom I bore a fondness in infancy, and who like me loves the churchyard. What I have dared relate of my experiences within the vault has brought me only pitying smiles. My father, who visits me frequently, declares that at no time did I pass the chained portal, and swears that the rusted padlock had not been touched for fifty years when he examined it. He even says that all the village knew of my journeys to the tomb, and that I was often watched as I slept in the bower outside the grim facade, my half-open eyes fixed on the crevice that leads to the interior. Against these assertions I have no tangible proof to offer, since my key to the padlock was lost in the struggle on that night of horrors. The strange things of the past which I learnt during those nocturnal meetings with the dead he dismisses as the fruits of my lifelong and omnivorous browsing amongst the ancient volumes of the family library. Had it not been for my old servant Hiram, I should have by this time become quite convinced of my madness.
 
 But Hiram, loyal to the last, has held faith in me, and has done that which impels me to make public at least a part of my story. A week ago he burst open the lock which chains the door of the tomb perpetually ajar, and descended with a lantern into the murky depths. On a slab in an alcove he found an old but empty coffin whose tarnished plate bears the single word _"Jervas"._ In that coffin and in that vault they have promised me I shall be buried.
+
+---
+
+[Eldritch Press](https://eldritch.press/)

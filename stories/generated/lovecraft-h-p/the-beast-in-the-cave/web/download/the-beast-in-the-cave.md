@@ -1,3 +1,7 @@
+# The Beast in the Cave
+
+by H. P. Lovecraft
+
 The horrible conclusion which had been gradually obtruding itself upon my confused and reluctant mind was now an awful certainty. I was lost, completely, hopelessly lost in the vast and labyrinthine recesses of the Mammoth Cave. Turn as I might, in no direction could my straining vision seize on any object capable of serving as a guidepost to set me on the outward path. That nevermore should I behold the blessed light of day, or scan the pleasant hills and dales of the beautiful world outside, my reason could no longer entertain the slightest unbelief. Hope had departed. Yet, indoctrinated as I was by a life of philosophical study, I derived no small measure of satisfaction from my unimpassioned demeanour; for although I had frequently read of the wild frenzies into which were thrown the victims of similar situations, I experienced none of these, but stood quiet as soon as I clearly realised the loss of my bearings.
 
 Nor did the thought that I had probably wandered beyond the utmost limits of an ordinary search cause me to abandon my composure even for a moment. If I must die, I reflected, then was this terrible yet majestic cavern as welcome a sepulchre as that which any churchyard might afford; a conception which carried with it more of tranquility than of despair.
@@ -25,3 +29,7 @@ The guide clutched my coat-sleeve and trembled so violently that the light shook
 I made no motion, but stood rigidly still, my horrified eyes fixed upon the floor ahead.
 
 Then fear left, and wonder, awe, compassion, and reverence succeeded in its place, for the _sounds_ uttered by the stricken figure that lay stretched out on the limestone had told us the awesome truth. The creature I had killed, the strange beast of the unfathomed cave was, or had at one time been, a MAN!!!
+
+---
+
+[Eldritch Press](https://eldritch.press/)

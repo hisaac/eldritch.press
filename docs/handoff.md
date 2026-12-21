@@ -14,5 +14,5 @@ The user wants to learn Python by writing the implementation personally. Act as 
 - Shared Markdown text and sidecar `book.yaml` for HTML, EPUB, and typeset PDFs. Language defaults to `en` only when absent.
 - Fully generated outputs, with inspectable generated contents tracked for diffs. Never fix publications by hand-editing output.
 - Standards-first EPUBs, minimal EPUB styling, editorial front matter before the story, and a standard `bodymatter` landmark. Reader-specific additions require a demonstrated need.
-- Keep HTML downloads self-contained and Markdown downloads identical to the source. PDFs are produced in reading order in A4, A5, and US Letter.
+- Keep HTML downloads self-contained. Markdown downloads wrap the unchanged story text with a title, byline, and home page link. PDFs are produced in reading order in A4, A5, and US Letter.
 - Mise supplies the tools. Zsh orchestrates the build and Pandoc Lua handles format-specific logic. Documentation lives in `docs/`, specs in `docs/specs/`.

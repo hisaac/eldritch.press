@@ -152,7 +152,11 @@ write_web() {
 		options+=(--variable=public-domain)
 	fi
 	mkdir -p "$web/download"
-	cp "$md" "$web/download/$slug.md"
+	{
+		yq --input-format=json --unwrapScalar '"# " + .title + "\n\nby " + .author + "\n"' <<< "$BOOK"
+		cat "$md"
+		print -r -- $'\n---\n\n[Eldritch Press](https://eldritch.press/)'
+	} > "$web/download/$slug.md"
 	pandoc "$md" "${common[@]}" "${options[@]}" --variable="downloads:$downloads" --output="$web/index.html"
 	pandoc "$md" "${common[@]}" "${options[@]}" --variable="offline:$(<styles/standalone.css)" --output="$web/download/$slug.html"
 	format_files "$web/index.html" "$web/download/$slug.html"

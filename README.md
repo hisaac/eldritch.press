@@ -2,7 +2,7 @@
 
 A little repo where I'm converting H.P. Lovecraft stories in the public domain to Markdown syntax.
 
-Mise runs the Zsh publishing scripts. Pandoc reads each story as Markdown and writes the web page, standalone HTML download, EPUB, and three PDF sizes. The publisher also copies the original Markdown file unchanged to `web/download/<story>.md`. Typst is Pandoc’s PDF engine. Each publication contains one story.
+Mise runs the Zsh publishing scripts. Pandoc reads each story as Markdown and writes the web page, standalone HTML download, EPUB, and three PDF sizes. Typst is Pandoc’s PDF engine. Each publication contains one story.
 
 ## Getting started
 
@@ -64,6 +64,8 @@ language: en
 ```
 
 Language defaults to English. Add `cover.png` for the EPUB cover and `editorial.md` for additional EPUB front matter. The standalone HTML file at `web/download/<story>.html` contains the title, byline, prose, and inline CSS. It omits site navigation and the cover.
+
+The Markdown download at `web/download/<story>.md` adds the title and byline from `book.yaml` above the unchanged story text and a link to the Eldritch Press home page below it.
 
 The importer leaves the original HTML untouched. Review the draft for decorative images or other source-specific markup. Keep ordinary paragraphs on one line. Pandoc converts typographic punctuation to Markdown shorthand on import and restores it when publishing.
 
