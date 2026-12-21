@@ -176,6 +176,19 @@ main p + p {
 		hyphens: auto;
 		text-wrap: pretty;
 	}
+
+	/* Only a quotation immediately after the title is an epigraph. */
+	main > hgroup + blockquote {
+		margin: 2rem 1em 2.5rem;
+		font-size: 0.95em;
+		font-style: italic;
+		text-align: center;
+	}
+
+	main > hgroup + blockquote p {
+		hyphens: manual;
+		text-wrap: balance;
+	}
 }
 
 @media print {
