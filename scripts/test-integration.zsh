@@ -60,6 +60,7 @@ contains "$gen/$key/web/index.html" 'class="line-block"'
 contains "$gen/$key/web/index.html" '<footer>'
 contains "$gen/$key/web/index.html" 'href="../../../index.html">Back to all stories</a>'
 for page in "$gen/$key/web/index.html" "$gen/$key/web/download/night.html"; do
+	contains "$page" '<b>by Fictional Writer</b>'
 	[[ $(grep -Fc 'role="separator"' "$page") == 2 ]] || fail 'Expected both scene breaks'
 	contains "$page" 'A named chapter'
 done
@@ -74,7 +75,7 @@ cp -R "$gen" "$tmp/preview"
 "${publish[@]}" dist "$public"
 diff -r "$tmp/preview" "$gen"
 {
-	print -r -- $'# Night & Day\n\nby Fictional Writer\n'
+	print -r -- $'# Night & Day\n\n**by Fictional Writer**\n'
 	cat "$folder/night.md"
 	print -r -- $'\n---\n\n[Eldritch Press](https://eldritch.press/)'
 } > "$tmp/expected.md"

@@ -1,6 +1,6 @@
 # $title$
 
-by $author$
+**by $author$**
 
 $body$
 

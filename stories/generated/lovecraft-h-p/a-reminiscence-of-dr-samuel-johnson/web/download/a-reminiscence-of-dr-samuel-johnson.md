@@ -1,6 +1,6 @@
 # A Reminiscence of Dr. Samuel Johnson
 
-by H. P. Lovecraft
+**by H. P. Lovecraft**
 
 The Privilege of Reminiscence, however rambling or tiresome, is one generally allow'd to the very aged; indeed, 'tis frequently by means of such Recollections that the obscure occurrences of History, and the lesser Anecdotes of the Great, are transmitted to Posterity.
 

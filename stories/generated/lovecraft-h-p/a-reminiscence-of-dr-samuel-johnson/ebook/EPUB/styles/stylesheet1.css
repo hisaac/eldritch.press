@@ -1,3 +1,7 @@
+.titlepage .author {
+	font-weight: bold;
+}
+
 h1.story-section {
 	display: none;
 }

@@ -1,6 +1,6 @@
 # The Quest of Iranon
 
-by H. P. Lovecraft
+**by H. P. Lovecraft**
 
 Into the granite city of Teloth wandered the youth, vine-crowned, his yellow hair glistening with myrrh and his purple robe torn with briers of the mountain Sidrak that lies across the antique bridge of stone. The men of Teloth are dark and stern, and dwell in square houses, and with frowns they asked the stranger whence he had come and what were his name and fortune. So the youth answered:
 

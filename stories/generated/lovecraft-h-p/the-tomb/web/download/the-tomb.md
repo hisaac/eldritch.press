@@ -1,6 +1,6 @@
 # The Tomb
 
-by H. P. Lovecraft
+**by H. P. Lovecraft**
 
 > Sedibus ut saltem placidis in morte quiescam.\
 > —Virgil
