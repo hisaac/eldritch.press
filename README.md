@@ -2,7 +2,7 @@
 
 A little repo where I'm converting H.P. Lovecraft stories in the public domain to Markdown syntax.
 
-Mise runs the Zsh publishing scripts. Pandoc reads each story as Markdown and writes the web page, standalone HTML download, EPUB, and both PDF sizes. Typst is Pandoc’s PDF engine. Each publication contains one story.
+Mise runs the Zsh publishing scripts. Pandoc reads each story as Markdown and writes the web page, standalone HTML download, EPUB, and three PDF sizes. Typst is Pandoc’s PDF engine. Each publication contains one story.
 
 ## Getting started
 
@@ -21,8 +21,8 @@ Mise supplies Pandoc, Typst, yq, Node, and Prettier. Open `stories/.dist/index.h
 
 | Command | Result |
 | --- | --- |
-| `mise run generate` | Refresh the tracked catalog, web pages, HTML downloads, and unpacked EPUBs in `stories/generated/`. |
-| `mise run dist` | Refresh those same files and build the complete site, packaged EPUBs, and A4/A5 PDFs in `stories/.dist/`. |
+| `mise run generate` | Refresh the catalog, web pages, HTML and Markdown downloads, unpacked EPUBs, and PDFs in `stories/generated/`. |
+| `mise run dist` | Refresh those same files and build the complete site, packaged EPUBs, and A4, A5, and US Letter PDFs in `stories/.dist/`. |
 | `mise run import-html story.html` | Print a Pandoc Markdown draft to stdout. |
 | `mise run test` | Run both test suites. |
 | `mise run test-unit` | Run unit tests. |
@@ -42,14 +42,27 @@ To preview just one author or story, pass its directory. A partial preview repla
 mise run generate stories/source/lovecraft-h-p/the-tomb
 ```
 
-To refresh individual downloads without replacing the rest of the catalog:
+Each story in `stories/generated/<author>/<story>/` has five format directories:
+
+| Directory | Contents |
+| --- | --- |
+| `epub/` | Unpacked EPUB sources |
+| `pdf/` | Git-ignored PDFs named `<story>-a4.pdf`, `<story>-a5.pdf`, and `<story>-us-letter.pdf` |
+| `markdown/` | CommonMark download, `<story>.md` |
+| `web/` | Story page, `index.html` |
+| `html/` | Standalone HTML download, `<story>.html` |
+
+`mise run dist` uses the same layout in `stories/.dist/`, with a packaged `<story>.epub` in `epub/`.
+
+To refresh individual downloads in both `generated/` and `.dist/` without replacing the rest of the catalog:
 
 ```sh
 mise run generate stories/source/lovecraft-h-p/the-tomb --format epub
 mise run generate stories/source/lovecraft-h-p/the-tomb --format pdf --paper A5
+mise run generate stories/source/lovecraft-h-p/the-tomb --format pdf --paper US-Letter
 ```
 
-Omit `--paper` to compile both sizes. The EPUB command also refreshes the book’s unpacked review files. PDF production goes straight through Pandoc’s Typst engine, so there is no tracked intermediate `story.typ`.
+Omit `--paper` to compile all three sizes. The EPUB command also refreshes the book’s unpacked review files. PDF production goes straight through Pandoc’s Typst engine, so there is no tracked intermediate `story.typ`.
 
 ## Editing stories
 
@@ -62,7 +75,9 @@ published: 1922
 language: en
 ```
 
-Language defaults to English. Add `cover.png` for the EPUB cover and `editorial.md` for additional EPUB front matter. The standalone HTML file at `web/download/<story>.html` contains the title, byline, prose, and inline CSS. It omits site navigation and the cover.
+Language defaults to English. Add `cover.png` for the EPUB cover and `editorial.md` for additional EPUB front matter. The standalone HTML file at `html/<story>.html` contains the title, byline, prose, and inline CSS. It omits site navigation and the cover.
+
+Edit `templates/story.md` to change the layout of Markdown downloads. Pandoc fills in `$title$` and `$author$` from `book.yaml` and converts the story from Pandoc Markdown to CommonMark at `$body$`. Verse uses hard line breaks, and scene and chapter breaks become thematic breaks. The template ends with a link to the Eldritch Press home page.
 
 The importer leaves the original HTML untouched. Review the draft for decorative images or other source-specific markup. Keep ordinary paragraphs on one line. Pandoc converts typographic punctuation to Markdown shorthand on import and restores it when publishing.
 
@@ -92,7 +107,7 @@ Both markers display as ∗ ∗ ∗ in all editions. In the EPUB, each `chap
 
 ## Private books
 
-The parent repository ignores `private/`. Clone a separate private repository there or initialize one with `git init private`. Create `private/source/` with the same structure as the public library and ignore `.dist/` and `.publish.*/` inside the private repository. Track the sources and generated previews independently with Git.
+The parent repository ignores `private/`. Clone a separate private repository there or initialize one with `git init private`. Create `private/source/` with the same structure as the public library and ignore `.dist/`, `.publish.*/`, and `generated/**/*.pdf` inside the private repository. Track the sources and generated previews independently with Git.
 
 ```sh
 mise run generate-private

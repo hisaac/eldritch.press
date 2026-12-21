@@ -6,7 +6,7 @@ setopt pipefail
 main() {
 	# Zsh makes these locals available to the helpers called below.
 	local mode directory='' format=html library selected metadata generated site
-	local -a papers=(a4 a5) books keys
+	local -a papers books keys
 	local -x CATALOG
 	local -x SOURCE_DATE_EPOCH=1795046400  # Fixed EPUB edition date, 2026-11-19 UTC.
 
@@ -37,6 +37,7 @@ fail() {
 }
 
 parse_arguments() {
+	papers=(a4 a5 us-letter)
 	mode=${1:-}
 	[[ -n $mode ]] || fail "Expected generate or dist"
 	shift
@@ -48,7 +49,7 @@ parse_arguments() {
 				shift
 				;;
 			--paper)
-				(( $# > 1 )) || fail "Expected A4 or A5"
+				[[ -n ${2:-} ]] || fail "Expected A4, A5, or US-Letter"
 				papers=(${2:l})
 				shift
 				;;
@@ -63,7 +64,7 @@ parse_arguments() {
 
 	[[ $format = (html|pdf|epub) ]] || fail "Unknown format: $format"
 	if (( $#papers == 1 )); then
-		[[ $format = pdf && $papers[1] = (a4|a5) ]] || fail "Use --paper A4 or A5 with --format pdf"
+		[[ $format = pdf && $papers[1] = (a4|a5|us-letter) ]] || fail "Use --paper A4, A5, or US-Letter with --format pdf"
 	fi
 	[[ $mode = generate || ( $mode = dist && $format = html ) ]] || fail "Expected generate or dist"
 	directory=${directory:-stories}
@@ -133,7 +134,7 @@ generate_story() {
 
 	if [[ $format = html ]]; then write_web; fi
 	if [[ $format != pdf ]]; then write_epub; fi
-	if [[ $mode = dist || $format = pdf ]]; then write_pdfs; fi
+	if [[ $format != epub ]]; then write_pdfs; fi
 }
 
 # The staging tree is Git-ignored, but its generated HTML needs formatting.
@@ -144,45 +145,47 @@ format_files() {
 
 # Each writer reads the Markdown directly. No HTML round trip for print or EPUB.
 write_web() {
-	local web=$generated/$key/web
+	local output=$generated/$key
 	local downloads="../../../../.dist/$key"
 	local -a options=(--to=html5 --template=templates/story.html --variable="slug:$slug")
 	if [[ $library = "${PWD:A}/stories" ]]; then
 		options+=(--variable=public-domain)
 	fi
-	mkdir -p "$web/download"
-	pandoc "$md" "${common[@]}" "${options[@]}" --variable="downloads:$downloads" --output="$web/index.html"
-	pandoc "$md" "${common[@]}" "${options[@]}" --variable="offline:$(<styles/standalone.css)" --output="$web/download/$slug.html"
-	format_files "$web/index.html" "$web/download/$slug.html"
+	mkdir -p "$output"/{web,html,markdown}
+	pandoc "$md" "${common[@]}" --to=commonmark --template=templates/story.md --output="$output/markdown/$slug.md"
+	pandoc "$md" "${common[@]}" "${options[@]}" --variable="downloads:$downloads" --output="$output/web/index.html"
+	pandoc "$md" "${common[@]}" "${options[@]}" --variable="offline:$(<styles/standalone.css)" --output="$output/html/$slug.html"
+	format_files "$output/web/index.html" "$output/html/$slug.html"
 	if [[ $mode = dist ]]; then
-		cp -R "$web" "$site/$key/web"
-		# Only the header links change when downloads become siblings of web/.
-		local page=$(<"$web/index.html")
+		cp -R "$output"/{web,html,markdown} "$site/$key/"
+		# Only the packaged EPUB link changes in the distribution.
+		local page=$(<"$output/web/index.html")
 		local header=${page%%</header>*}
 		print -r -- "${header//"$downloads"/..}${page#"$header"}" > "$site/$key/web/index.html"
 	fi
 }
 
 write_epub() {
-	local tree=$generated/$key/ebook
+	local tree=$generated/$key/epub
 	local -a options=() archive=()
 	mkdir -p "$tree"
 	if [[ -f $folder/cover.png ]]; then options+=(--epub-cover-image="$folder/cover.png"); fi
 	pandoc "$md" "${common[@]}" --to=epub3 --css=styles/ebook.css "${options[@]}" --output="$work/raw.epub"
 	if [[ $mode = dist || $format = epub ]]; then
-		mkdir -p "$site/$key/ebook"
-		archive=("$site/$key/ebook/$slug.epub")
+		mkdir -p "$site/$key/epub"
+		archive=("$site/$key/epub/$slug.epub")
 	fi
 	pandoc lua scripts/lua/epub.lua "$work/raw.epub" "$tree" "${archive[@]}"
 }
 
 write_pdfs() {
-	local paper
-	mkdir -p "$site/$key/print"
+	local paper pdf_dir=$generated/$key/pdf
+	mkdir -p "$pdf_dir"
 	for paper in "${papers[@]}"; do
 		pandoc "$md" "${common[@]}" --template=templates/story.typst --pdf-engine=typst \
-			--pdf-engine-opt="--input=paper=$paper" --output="$site/$key/print/$slug-$paper.pdf"
+			--pdf-engine-opt="--input=paper=$paper" --output="$pdf_dir/$slug-$paper.pdf"
 	done
+	if [[ $mode = dist || $format = pdf ]]; then cp -R "$pdf_dir" "$site/$key/pdf"; fi
 }
 
 write_catalog() {
@@ -202,7 +205,11 @@ install_downloads() {
 	local key file
 	for key in "${keys[@]}"; do
 		if [[ $format = epub ]]; then
-			install_output "$generated/$key/ebook" "$library/generated/$key/ebook"
+			install_output "$generated/$key/epub" "$library/generated/$key/epub"
+		else
+			for file in "$generated/$key/pdf"/*.pdf; do
+				install_output "$file" "$library/generated/$key/pdf/${file:t}"
+			done
 		fi
 		for file in "$site/$key"/**/*(.); do
 			install_output "$file" "$library/.dist/${file#$site/}"

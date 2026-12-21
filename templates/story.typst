@@ -7,7 +7,7 @@
 #set document(title: [$title$], author: $author-literal$, date: none)
 #align(center)[
 	#text(size: 17pt, weight: "bold")[$title$] \
-	by #text($author-literal$)
+	#text(weight: "bold")[by #text($author-literal$)]
 ]
 
 $body$

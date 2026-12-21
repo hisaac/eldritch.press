@@ -1,4 +1,4 @@
--- Read the same literal metadata for HTML, EPUB and Typst. The sidecar wins
+-- Read the same literal metadata for every format. The sidecar wins
 -- over any front matter in the story itself.
 
 function HorizontalRule()
@@ -33,7 +33,7 @@ local function story_blocks(blocks, title)
 				section = section + 1
 				result:insert(section_heading(section))
 			end
-			result:insert(HorizontalRule())
+			result:insert(HorizontalRule() or pandoc.HorizontalRule())
 		else
 			result:insert(block)
 		end
