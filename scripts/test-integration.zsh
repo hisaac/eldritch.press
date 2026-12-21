@@ -74,15 +74,20 @@ if grep -Eq '<header>|<footer>|<link ' "$gen/$key/web/download/night.html"; then
 cp -R "$gen" "$tmp/preview"
 "${publish[@]}" dist "$public"
 diff -r "$tmp/preview" "$gen"
-{
-	print -r -- $'# Night & Day\n\n**by Fictional Writer**\n'
-	cat "$folder/night.md"
-	print -r -- $'\n---\n\n[Eldritch Press](https://eldritch.press/)'
-} > "$tmp/expected.md"
 for root in "$gen" "$dist"; do
 	contains "$root/$key/web/index.html" 'href="download/night.md" download'
-	diff -u "$tmp/expected.md" "$root/$key/web/download/night.md"
 done
+cmp "$gen/$key/web/download/night.md" "$dist/$key/web/download/night.md"
+rendered="$tmp/commonmark.html"
+pandoc --from=commonmark --to=html5 --wrap=none "$dist/$key/web/download/night.md" --output="$rendered"
+contains "$rendered" '<h1>Night &amp; Day</h1>'
+contains "$rendered" '<strong>by Fictional Writer</strong>'
+contains "$rendered" '“Wait…” she said—then <em>left</em>.'
+contains "$rendered" 'First line<br />'
+contains "$rendered" 'Second line</p>'
+[[ $(grep -Fc '<hr />' "$rendered") == 3 ]] || fail 'Expected scene, chapter, and footer breaks'
+contains "$rendered" '<h1>A named chapter</h1>'
+contains "$rendered" '<a href="https://eldritch.press/">Eldritch Press</a>'
 contains "$dist/$key/web/index.html" '../ebook/night.epub'
 cmp "$gen/$key/web/download/night.html" "$dist/$key/web/download/night.html"
 contains "$gen/$key/ebook/EPUB/nav.xhtml" 'epub:type="bodymatter"'

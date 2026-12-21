@@ -152,7 +152,7 @@ write_web() {
 		options+=(--variable=public-domain)
 	fi
 	mkdir -p "$web/download"
-	pandoc "$md" "${common[@]}" --to=markdown --template=templates/story.md --output="$web/download/$slug.md"
+	pandoc "$md" "${common[@]}" --to=commonmark --template=templates/story.md --output="$web/download/$slug.md"
 	pandoc "$md" "${common[@]}" "${options[@]}" --variable="downloads:$downloads" --output="$web/index.html"
 	pandoc "$md" "${common[@]}" "${options[@]}" --variable="offline:$(<styles/standalone.css)" --output="$web/download/$slug.html"
 	format_files "$web/index.html" "$web/download/$slug.html"
