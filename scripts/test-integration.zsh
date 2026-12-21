@@ -54,7 +54,7 @@ gen=$public/generated
 dist=$public/.dist
 key=writer/night
 [[ ! -e $dist ]] || fail 'generate created a distribution'
-contains "$gen/$key/web/download/night.md" '**by Fictional Writer**'
+contains "$gen/$key/md/night.md" '**by Fictional Writer**'
 for paper in a4 a5 us-letter; do
 	contains "$gen/$key/web/index.html" "../print/night-$paper.pdf"
 	[[ -s $gen/$key/print/night-$paper.pdf ]] || fail "Missing $paper preview"
@@ -64,27 +64,29 @@ contains "$gen/$key/web/index.html" '“Wait…” she said—then <em>left</em>
 contains "$gen/$key/web/index.html" 'class="line-block"'
 contains "$gen/$key/web/index.html" '<footer>'
 contains "$gen/$key/web/index.html" 'href="../../../index.html">Back to all stories</a>'
-for page in "$gen/$key/web/index.html" "$gen/$key/web/download/night.html"; do
+for page in "$gen/$key/web/index.html" "$gen/$key/html/night.html"; do
 	contains "$page" '<b>by Fictional Writer</b>'
 	[[ $(grep -Fc 'role="separator"' "$page") == 2 ]] || fail 'Expected both scene breaks'
 	contains "$page" 'A named chapter'
 done
 contains "$gen/$key/web/index.html" 'aria-hidden="true">∗ ∗ ∗</div>'
-[[ $(grep -Fc '∗ ∗ ∗' "$gen/$key/web/download/night.html") == 2 ]] || fail 'Unexpected standalone ornament count'
+[[ $(grep -Fc '∗ ∗ ∗' "$gen/$key/html/night.html") == 2 ]] || fail 'Unexpected standalone ornament count'
 contains "$gen/$key/web/index.html" '<html lang="fr">'
 contains "$gen/writer/apple/web/index.html" '<html lang="en">'
-contains "$gen/$key/web/download/night.html" '<style>'
-if grep -Eq '<header>|<footer>|<link ' "$gen/$key/web/download/night.html"; then fail 'Standalone page depends on site'; fi
+contains "$gen/$key/html/night.html" '<style>'
+if grep -Eq '<header>|<footer>|<link ' "$gen/$key/html/night.html"; then fail 'Standalone page depends on site'; fi
 [[ $(<"$gen/index.html") = *Apple*'Night &amp; Day'* ]] || fail 'Wrong catalog order or escaping'
 cp -R "$gen" "$tmp/preview"
 "${publish[@]}" dist "$public"
 diff -r "$tmp/preview" "$gen"
 for root in "$gen" "$dist"; do
-	contains "$root/$key/web/index.html" 'href="download/night.md" download'
+	contains "$root/$key/web/index.html" 'href="../md/night.md" download'
+	contains "$root/$key/web/index.html" 'href="../html/night.html" download'
+	[[ ! -e $root/$key/web/download ]] || fail 'Unexpected nested download directory'
 done
-cmp "$gen/$key/web/download/night.md" "$dist/$key/web/download/night.md"
+cmp "$gen/$key/md/night.md" "$dist/$key/md/night.md"
 rendered="$tmp/commonmark.html"
-pandoc --from=commonmark --to=html5 --wrap=none "$dist/$key/web/download/night.md" --output="$rendered"
+pandoc --from=commonmark --to=html5 --wrap=none "$dist/$key/md/night.md" --output="$rendered"
 contains "$rendered" '<h1>Night &amp; Day</h1>'
 contains "$rendered" '<strong>by Fictional Writer</strong>'
 contains "$rendered" '“Wait…” she said—then <em>left</em>.'
@@ -94,7 +96,7 @@ contains "$rendered" 'Second line</p>'
 contains "$rendered" '<h1>A named chapter</h1>'
 contains "$rendered" '<a href="https://eldritch.press/">Eldritch Press</a>'
 contains "$dist/$key/web/index.html" '../ebook/night.epub'
-cmp "$gen/$key/web/download/night.html" "$dist/$key/web/download/night.html"
+cmp "$gen/$key/html/night.html" "$dist/$key/html/night.html"
 contains "$gen/$key/ebook/EPUB/nav.xhtml" 'epub:type="bodymatter"'
 contains "$gen/$key/ebook/EPUB/text/ch001.xhtml" '<em>edition</em>'
 contains "$gen/$key/ebook/EPUB/text/ch002.xhtml" 'class="line-block"'

@@ -145,21 +145,21 @@ format_files() {
 
 # Each writer reads the Markdown directly. No HTML round trip for print or EPUB.
 write_web() {
-	local web=$generated/$key/web
+	local output=$generated/$key
 	local downloads="../../../../.dist/$key"
 	local -a options=(--to=html5 --template=templates/story.html --variable="slug:$slug")
 	if [[ $library = "${PWD:A}/stories" ]]; then
 		options+=(--variable=public-domain)
 	fi
-	mkdir -p "$web/download"
-	pandoc "$md" "${common[@]}" --to=commonmark --template=templates/story.md --output="$web/download/$slug.md"
-	pandoc "$md" "${common[@]}" "${options[@]}" --variable="downloads:$downloads" --output="$web/index.html"
-	pandoc "$md" "${common[@]}" "${options[@]}" --variable="offline:$(<styles/standalone.css)" --output="$web/download/$slug.html"
-	format_files "$web/index.html" "$web/download/$slug.html"
+	mkdir -p "$output"/{web,html,md}
+	pandoc "$md" "${common[@]}" --to=commonmark --template=templates/story.md --output="$output/md/$slug.md"
+	pandoc "$md" "${common[@]}" "${options[@]}" --variable="downloads:$downloads" --output="$output/web/index.html"
+	pandoc "$md" "${common[@]}" "${options[@]}" --variable="offline:$(<styles/standalone.css)" --output="$output/html/$slug.html"
+	format_files "$output/web/index.html" "$output/html/$slug.html"
 	if [[ $mode = dist ]]; then
-		cp -R "$web" "$site/$key/web"
+		cp -R "$output"/{web,html,md} "$site/$key/"
 		# Only the packaged EPUB link changes in the distribution.
-		local page=$(<"$web/index.html")
+		local page=$(<"$output/web/index.html")
 		local header=${page%%</header>*}
 		print -r -- "${header//"$downloads"/..}${page#"$header"}" > "$site/$key/web/index.html"
 	fi

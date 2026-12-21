@@ -42,7 +42,17 @@ To preview just one author or story, pass its directory. A partial preview repla
 mise run generate stories/source/lovecraft-h-p/the-tomb
 ```
 
-Each story’s generated directory contains tracked HTML and CommonMark downloads in `web/download/` and Git-ignored A4, A5, and US Letter PDFs in `print/`. Run `mise run dist` for packaged EPUBs.
+Each story in `stories/generated/<author>/<story>/` has five format directories:
+
+| Directory | Contents |
+| --- | --- |
+| `ebook/` | Unpacked EPUB sources |
+| `print/` | Git-ignored PDFs named `<story>-a4.pdf`, `<story>-a5.pdf`, and `<story>-us-letter.pdf` |
+| `md/` | CommonMark download, `<story>.md` |
+| `web/` | Story page, `index.html` |
+| `html/` | Standalone HTML download, `<story>.html` |
+
+`mise run dist` uses the same layout in `stories/.dist/`, with a packaged `<story>.epub` in `ebook/`.
 
 To refresh individual downloads in both `generated/` and `.dist/` without replacing the rest of the catalog:
 
@@ -65,7 +75,7 @@ published: 1922
 language: en
 ```
 
-Language defaults to English. Add `cover.png` for the EPUB cover and `editorial.md` for additional EPUB front matter. The standalone HTML file at `web/download/<story>.html` contains the title, byline, prose, and inline CSS. It omits site navigation and the cover.
+Language defaults to English. Add `cover.png` for the EPUB cover and `editorial.md` for additional EPUB front matter. The standalone HTML file at `html/<story>.html` contains the title, byline, prose, and inline CSS. It omits site navigation and the cover.
 
 Edit `templates/story.md` to change the layout of Markdown downloads. Pandoc fills in `$title$` and `$author$` from `book.yaml` and converts the story from Pandoc Markdown to CommonMark at `$body$`. Verse uses hard line breaks, and scene and chapter breaks become thematic breaks. The template ends with a link to the Eldritch Press home page.
 
