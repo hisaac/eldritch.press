@@ -61,6 +61,8 @@ for paper in a4 a5 us-letter; do
 	[[ -s $gen/$key/pdf/night-$paper.pdf ]] || fail "Missing $paper preview"
 done
 contains "$gen/$key/web/index.html" '../../../../.dist/writer/night/epub/night.epub'
+contains "$gen/$key/web/index.html" 'download>PDF (US Letter)</a>'
+[[ $(<"$gen/$key/web/index.html") = *'<header>'*'❦'*'</header>'* ]] || fail 'Missing header ornament'
 contains "$gen/$key/web/index.html" '“Wait…” she said—then <em>left</em>.'
 contains "$gen/$key/web/index.html" 'class="line-block"'
 contains "$gen/$key/web/index.html" '<footer>'
@@ -68,10 +70,9 @@ contains "$gen/$key/web/index.html" 'href="../../../index.html">Back to all stor
 for page in "$gen/$key/web/index.html" "$gen/$key/html/night.html"; do
 	contains "$page" '<b>by Fictional Writer</b>'
 	[[ $(grep -Fc 'role="separator"' "$page") == 2 ]] || fail 'Expected both scene breaks'
+	[[ $(grep -Fc '∗ ∗ ∗' "$page") == 2 ]] || fail 'Expected only the two story dinkuses'
 	contains "$page" 'A named chapter'
 done
-contains "$gen/$key/web/index.html" 'aria-hidden="true">∗ ∗ ∗</div>'
-[[ $(grep -Fc '∗ ∗ ∗' "$gen/$key/html/night.html") == 2 ]] || fail 'Unexpected standalone ornament count'
 contains "$gen/$key/web/index.html" '<html lang="fr">'
 contains "$gen/writer/apple/web/index.html" '<html lang="en">'
 contains "$gen/$key/html/night.html" '<style>'
@@ -79,10 +80,22 @@ contains "$gen/$key/html/night.html" '<footer>'
 contains "$gen/$key/html/night.html" '<a href="https://eldritch.press/">Eldritch Press</a>'
 if grep -Eq '<header>|<link |href="\.\./' "$gen/$key/html/night.html"; then fail 'Standalone page depends on site'; fi
 contains "$gen/index.html" '<h1><a href="./index.html">Eldritch Press</a></h1>'
+contains "$gen/index.html" 'Night &amp; Day</a> <time>1910</time>'
 contains "$gen/$key/web/index.html" '<h1><a href="../../../index.html">Eldritch Press</a></h1>'
 [[ $(<"$gen/index.html") = *Apple*'Night &amp; Day'* ]] || fail 'Wrong catalog order or escaping'
 cp -R "$gen" "$tmp/preview"
 "${publish[@]}" dist "$public"
+mkdir "$tmp/bin"
+cat > "$tmp/bin/open" <<'SH'
+#!/bin/sh
+[ "$#" = 2 ] && [ "$1" = -- ] || exit 1
+echo "$2"
+SH
+chmod +x "$tmp/bin/open"
+opened=$(PATH="$tmp/bin:$PATH" mise run open "$public")
+[[ $opened = "$dist/index.html" ]] || fail 'Wrong library catalog'
+PATH="$tmp/bin:$PATH" reject mise run open "$tmp/unbuilt"
+contains "$tmp/log" 'mise run dist'
 diff -r "$tmp/preview" "$gen"
 for root in "$gen" "$dist"; do
 	contains "$root/$key/web/index.html" 'href="../markdown/night.md" download'
@@ -148,7 +161,6 @@ for invalid in 'published: "1910"' 'published: true' 'published: 1910.2' 'title:
 done
 cp "$tmp/book.yaml" "$folder/book.yaml"
 # Force the last directory move to fail after the preview has been installed.
-mkdir "$tmp/bin"
 cat > "$tmp/bin/mv" <<'SH'
 #!/bin/sh
 case "$1" in */.build/.publish.*/dist) dirname "$1" > "$STAGING_LOG"; exit 1 ;; esac

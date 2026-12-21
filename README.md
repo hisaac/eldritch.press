@@ -23,6 +23,7 @@ Mise supplies Pandoc, Typst, yq, Node, and Prettier. Open `stories/.dist/index.h
 | --- | --- |
 | `mise run generate` | Refresh the catalog, web pages, HTML and Markdown downloads, unpacked EPUBs, and PDFs in `stories/generated/`. |
 | `mise run dist` | Refresh those same files and build the complete site, packaged EPUBs, and A4, A5, and US Letter PDFs in `stories/.dist/`. |
+| `mise run open` | Open the existing `stories/.dist/index.html` in the default browser without rebuilding. |
 | `mise run import-html story.html` | Print a Pandoc Markdown draft to stdout. |
 | `mise run test` | Run both test suites. |
 | `mise run test-unit` | Run unit tests. |
@@ -117,7 +118,7 @@ mise run dist-private
 git -C private status
 ```
 
-Both `generate` and `dist` also accept an arbitrary library root. Keep private books outside `stories/source/`, which is searched recursively for `book.yaml`.
+`generate`, `dist`, and `open` also accept an arbitrary library root. For example, run `mise run dist stories-private` and then `mise run open stories-private`. Keep private books outside `stories/source/`, which is searched recursively for `book.yaml`.
 
 ## Publishing code
 

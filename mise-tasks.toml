@@ -7,6 +7,18 @@ run = "zsh scripts/publish.zsh generate"
 description = "Generate and package a complete library"
 run = "zsh scripts/publish.zsh dist"
 
+[open]
+description = "Open a built library catalog in the default browser"
+usage = 'arg "[library]" default="stories" help="Library root"'
+run = '''
+index="$usage_library/.dist/index.html"
+if [ ! -f "$index" ]; then
+	echo "Missing $index. Run mise run dist \"$usage_library\" first." >&2
+	exit 1
+fi
+open -- "$index"
+'''
+
 [generate-private]
 alias = "build-private"
 description = "Generate the private library"

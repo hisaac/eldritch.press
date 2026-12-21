@@ -7,22 +7,24 @@
 		<link rel="stylesheet" href="story.css" />
 	</head>
 	<body>
-		<main>
+		<main class="catalog">
 			<h1><a href="./index.html">Eldritch Press</a></h1>
+			<div class="ornament" aria-hidden="true">❦</div>
 			<section>
 				<p>Eldritch Press is a small project by <a href="https://hisaac.net">Isaac Halvorson</a> to make short stories in the public domain more easily accessible. It is still very much a work in progress.</p>
 			</section>
 			$for(authors)$
 			<section>
 				<h2>$authors.name$</h2>
-				<ul>
+				<ul role="list">
 					$for(authors.stories)$
-					<li><a href="$authors.stories.href$">$authors.stories.title$</a> (<time>$authors.stories.year$</time>)</li>
+					<li><a href="$authors.stories.href$">$authors.stories.title$</a> <time>$authors.stories.year$</time></li>
 					$endfor$
 				</ul>
 			</section>
 			$endfor$
 			<footer>
+				<div class="ornament" aria-hidden="true">✦</div>
 				<p><a href="https://github.com/hisaac/eldritch.press">View on GitHub</a></p>
 			</footer>
 		</main>
