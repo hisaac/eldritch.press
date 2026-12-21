@@ -75,7 +75,7 @@ published: 1922
 language: en
 ```
 
-Language defaults to English. Add `cover.png` for the EPUB cover and `editorial.md` for additional EPUB front matter. The standalone HTML file at `html/<story>.html` contains the title, byline, prose, and inline CSS. It omits site navigation and the cover.
+Language defaults to English. Add `cover.png` for the EPUB cover and `editorial.md` for additional EPUB front matter. The standalone HTML file at `html/<story>.html` contains the title, byline, prose, and inline CSS. Standalone HTML and PDF editions end with a link to the Eldritch Press home page.
 
 Edit `templates/story.md` to change the layout of Markdown downloads. Pandoc fills in `$title$` and `$author$` from `book.yaml` and converts the story from Pandoc Markdown to CommonMark at `$body$`. Verse uses hard line breaks, and scene and chapter breaks become thematic breaks. The template ends with a link to the Eldritch Press home page.
 
