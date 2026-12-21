@@ -105,7 +105,8 @@ prepare_staging() {
 	# Cleanup can run after main returns, so keep its state at script scope.
 	typeset -ga targets=()
 	typeset -g installed=0 work
-	work=$(mktemp -d "$library/.publish.XXXXXXXX")
+	mkdir -p .build
+	work=$(mktemp -d "$PWD/.build/.publish.XXXXXXXX")
 	generated=$work/generated
 	site=$work/dist
 	CATALOG=$work/books.jsonl
@@ -118,7 +119,7 @@ generate_story() {
 	local slug=${folder:t}
 	local key=${folder:h:t}/$slug
 	local md=$folder/$slug.md
-	local -a common=(--from=markdown --wrap=none --lua-filter=scripts/lua/story.lua)
+	local -a common=(--from=markdown --wrap=none --lua-filter="$PWD/scripts/lua/story.lua")
 	local -x BOOK
 
 	[[ -f $md ]] || fail "Missing story: $md"
@@ -178,15 +179,17 @@ write_epub() {
 	pandoc lua scripts/lua/epub.lua "$work/raw.epub" "$tree" "${archive[@]}"
 }
 
-write_pdfs() {
-	local paper pdf_dir=$generated/$key/pdf
+# Pandoc writes temporary Typst files in its working directory.
+write_pdfs() (
+	local paper pdf_dir=$generated/$key/pdf template=$PWD/templates/story.typst
+	cd "$work"
 	mkdir -p "$pdf_dir"
 	for paper in "${papers[@]}"; do
-		pandoc "$md" "${common[@]}" --template=templates/story.typst --pdf-engine=typst \
+		pandoc "$md" "${common[@]}" --template="$template" --pdf-engine=typst \
 			--pdf-engine-opt="--input=paper=$paper" --output="$pdf_dir/$slug-$paper.pdf"
 	done
 	if [[ $mode = dist || $format = pdf ]]; then cp -R "$pdf_dir" "$site/$key/pdf"; fi
-}
+)
 
 write_catalog() {
 	pandoc --from=markdown --to=html5 --wrap=none --template=templates/index.html \
