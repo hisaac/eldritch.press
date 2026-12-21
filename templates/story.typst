@@ -1,4 +1,13 @@
-#set page(paper: sys.inputs.at("paper", default: "a5"), margin: 17mm, numbering: "1")
+#set page(
+	paper: sys.inputs.at("paper", default: "a5"),
+	margin: 17mm,
+	footer: context {
+		if counter(page).get() == counter(page).final() {
+			place(right, link("https://eldritch.press/")[Eldritch Press])
+		}
+		align(center, counter(page).display("1"))
+	},
+)
 #set text(lang: $lang-literal$, size: 11pt)
 #set par(justify: true, first-line-indent: 1.5em)
 #let scene-break() = block(width: 100%, spacing: 1.5em, sticky: true)[

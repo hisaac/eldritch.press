@@ -34,14 +34,16 @@
 			$endif$
 			$body$
 		</main>
-		$if(downloads)$
 		<footer>
 			<hr />
+			$if(downloads)$
 			<a href="../../../index.html">Back to all stories</a>
 			$if(public-domain)$
 			<p>This story’s text and this web page are in the public domain.</p>
 			$endif$
+			$else$
+			<a href="https://eldritch.press/">Eldritch Press</a>
+			$endif$
 		</footer>
-		$endif$
 	</body>
 </html>
