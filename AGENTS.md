@@ -8,7 +8,7 @@ Read [the handoff](docs/handoff.md) for current status and [the publishing desig
 
 ## Project Structure
 
-Mise and Zsh publish individual public-domain stories. Pandoc produces Markdown, HTML, EPUB, and A4, A5, and US Letter PDFs using the Typst PDF engine. Collections are out of scope.
+Mise and Zsh publish individual public-domain stories. Pandoc produces Markdown, HTML, EPUB, and A4, A5, US Letter, and US Statement PDFs using the Typst PDF engine. Collections are out of scope.
 
 - `stories/source/<author>/<story>/<story>.md`: authoritative story text.
 - `book.yaml` beside each story: title, author, integer publication year, and optional language (defaults to `en`).

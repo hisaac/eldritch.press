@@ -37,7 +37,7 @@ fail() {
 }
 
 parse_arguments() {
-	papers=(a4 a5 us-letter)
+	papers=(a4 a5 us-letter us-statement)
 	mode=${1:-}
 	[[ -n $mode ]] || fail "Expected generate or dist"
 	shift
@@ -49,7 +49,7 @@ parse_arguments() {
 				shift
 				;;
 			--paper)
-				[[ -n ${2:-} ]] || fail "Expected A4, A5, or US-Letter"
+				[[ -n ${2:-} ]] || fail "Expected A4, A5, US-Letter, or US-Statement"
 				papers=(${2:l})
 				shift
 				;;
@@ -64,7 +64,7 @@ parse_arguments() {
 
 	[[ $format = (html|pdf|epub) ]] || fail "Unknown format: $format"
 	if (( $#papers == 1 )); then
-		[[ $format = pdf && $papers[1] = (a4|a5|us-letter) ]] || fail "Use --paper A4, A5, or US-Letter with --format pdf"
+		[[ $format = pdf && $papers[1] = (a4|a5|us-letter|us-statement) ]] || fail "Use --paper A4, A5, US-Letter, or US-Statement with --format pdf"
 	fi
 	[[ $mode = generate || ( $mode = dist && $format = html ) ]] || fail "Expected generate or dist"
 	directory=${directory:-stories}
