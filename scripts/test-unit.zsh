@@ -6,7 +6,7 @@ test_defaults() {
 	local mode directory='' format=html
 	local -a papers
 	parse_arguments generate
-	[[ "${papers[*]}" == "a4 a5 us-letter" ]] || fail "Default paper sizes"
+	[[ "${papers[*]}" == "a4 a5 us-letter us-statement" ]] || fail "Default paper sizes"
 	[[ $mode == generate && $directory == stories ]] || fail "Default selection"
 }
 

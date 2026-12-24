@@ -56,12 +56,13 @@ dist=$public/.dist
 key=writer/night
 [[ ! -e $dist ]] || fail 'generate created a distribution'
 contains "$gen/$key/markdown/night.md" '**by Fictional Writer**'
-for paper in a4 a5 us-letter; do
+for paper in a4 a5 us-letter us-statement; do
 	contains "$gen/$key/web/index.html" "../pdf/night-$paper.pdf"
 	[[ -s $gen/$key/pdf/night-$paper.pdf ]] || fail "Missing $paper preview"
 done
 contains "$gen/$key/web/index.html" '../../../../.dist/writer/night/epub/night.epub'
 contains "$gen/$key/web/index.html" 'download>PDF (US Letter)</a>'
+contains "$gen/$key/web/index.html" 'download>PDF (US Statement)</a>'
 [[ $(<"$gen/$key/web/index.html") = *'<header>'*'❦'*'</header>'* ]] || fail 'Missing header ornament'
 contains "$gen/$key/web/index.html" '“Wait…” she said—then <em>left</em>.'
 contains "$gen/$key/web/index.html" 'class="line-block"'
@@ -124,7 +125,7 @@ archive=$dist/$key/epub/night.epub
 unzip -q "$archive" -d "$tmp/epub"
 diff -r "$gen/$key/epub" "$tmp/epub"
 [[ $(unzip -Z1 "$archive" | sed -n "1p") = mimetype ]] || fail 'EPUB mimetype must be first'
-for paper in a4 a5 us-letter; do
+for paper in a4 a5 us-letter us-statement; do
 	contains "$dist/$key/web/index.html" "../pdf/night-$paper.pdf"
 	cmp "$gen/$key/pdf/night-$paper.pdf" "$dist/$key/pdf/night-$paper.pdf"
 	[[ $(head -c 5 "$dist/$key/pdf/night-$paper.pdf") = '%PDF-' ]] || fail 'Bad PDF'
@@ -182,6 +183,9 @@ cmp "$gen/$key/pdf/night-a4.pdf" "$tmp/preview/$key/pdf/night-a4.pdf"
 rm "$dist/$key/pdf/night-us-letter.pdf"
 "${publish[@]}" generate "$folder" --format pdf --paper US-Letter
 [[ -s $dist/$key/pdf/night-us-letter.pdf ]] || fail 'Missing US Letter PDF'
+rm "$dist/$key/pdf/night-us-statement.pdf"
+"${publish[@]}" generate "$folder" --format pdf --paper US-Statement
+[[ -s $dist/$key/pdf/night-us-statement.pdf ]] || fail 'Missing US Statement PDF'
 cmp "$dist/$key/pdf/night-a4.pdf" "$tmp/downloads/$key/pdf/night-a4.pdf"
 "${publish[@]}" generate "$folder"
 [[ ! -e $gen/writer/apple ]] || fail 'Stale preview'

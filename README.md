@@ -2,7 +2,7 @@
 
 A little repo where I'm converting H.P. Lovecraft stories in the public domain to Markdown syntax.
 
-Mise runs the Zsh publishing scripts. Pandoc reads each story as Markdown and writes the web page, standalone HTML download, EPUB, and three PDF sizes. Typst is Pandoc’s PDF engine. Each publication contains one story.
+Mise runs the Zsh publishing scripts. Pandoc reads each story as Markdown and writes the web page, standalone HTML download, EPUB, and four PDF sizes. Typst is Pandoc’s PDF engine. Each publication contains one story.
 
 ## Getting started
 
@@ -22,7 +22,7 @@ Mise supplies Pandoc, Typst, yq, Node, and Prettier. Open `stories/.dist/index.h
 | Command | Result |
 | --- | --- |
 | `mise run generate` | Refresh the catalog, web pages, HTML and Markdown downloads, unpacked EPUBs, and PDFs in `stories/generated/`. |
-| `mise run dist` | Refresh those same files and build the complete site, packaged EPUBs, and A4, A5, and US Letter PDFs in `stories/.dist/`. |
+| `mise run dist` | Refresh those same files and build the complete site, packaged EPUBs, and A4, A5, US Letter, and US Statement PDFs in `stories/.dist/`. |
 | `mise run open` | Open the existing `stories/.dist/index.html` in the default browser without rebuilding. |
 | `mise run import-html story.html` | Print a Pandoc Markdown draft to stdout. |
 | `mise run test` | Run both test suites. |
@@ -50,7 +50,7 @@ Each story in `stories/generated/<author>/<story>/` has five format directories:
 | Directory | Contents |
 | --- | --- |
 | `epub/` | Unpacked EPUB sources |
-| `pdf/` | Git-ignored PDFs named `<story>-a4.pdf`, `<story>-a5.pdf`, and `<story>-us-letter.pdf` |
+| `pdf/` | Git-ignored PDFs named `<story>-a4.pdf`, `<story>-a5.pdf`, `<story>-us-letter.pdf`, and `<story>-us-statement.pdf` |
 | `markdown/` | CommonMark download, `<story>.md` |
 | `web/` | Story page, `index.html` |
 | `html/` | Standalone HTML download, `<story>.html` |
@@ -63,9 +63,10 @@ To refresh individual downloads in both `generated/` and `.dist/` without replac
 mise run generate stories/source/lovecraft-h-p/the-tomb --format epub
 mise run generate stories/source/lovecraft-h-p/the-tomb --format pdf --paper A5
 mise run generate stories/source/lovecraft-h-p/the-tomb --format pdf --paper US-Letter
+mise run generate stories/source/lovecraft-h-p/the-tomb --format pdf --paper US-Statement
 ```
 
-Omit `--paper` to compile all three sizes. The EPUB command also refreshes the book’s unpacked review files. PDF production goes straight through Pandoc’s Typst engine, so there is no tracked intermediate `story.typ`.
+US Statement (Half Letter) measures 5.5 × 8.5 inches. Omit `--paper` to compile all four sizes. The EPUB command also refreshes the book’s unpacked review files. PDF production goes straight through Pandoc’s Typst engine, so there is no tracked intermediate `story.typ`.
 
 ## Editing stories
 
