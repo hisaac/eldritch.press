@@ -8,7 +8,7 @@ main() {
 	local mode directory='' format=html library selected metadata generated site
 	local -a papers books keys
 	local -x CATALOG
-	local -x SOURCE_DATE_EPOCH=1795046400  # Fixed EPUB edition date, 2026-11-19 UTC.
+	local -x SOURCE_DATE_EPOCH=1798675200  # Reproducible EPUB revision timestamp, 2026-12-31 UTC.
 
 	parse_arguments "$@"
 	resolve_library "$directory"
@@ -37,7 +37,7 @@ fail() {
 }
 
 parse_arguments() {
-	papers=(a4 a5 us-letter us-statement)
+	papers=(a4 a5 us-letter us-statement a4-booklet us-letter-booklet)
 	mode=${1:-}
 	[[ -n $mode ]] || fail "Expected generate or dist"
 	shift
@@ -49,7 +49,7 @@ parse_arguments() {
 				shift
 				;;
 			--paper)
-				[[ -n ${2:-} ]] || fail "Expected A4, A5, US-Letter, or US-Statement"
+				[[ -n ${2:-} ]] || fail "Expected A4, A5, US-Letter, US-Statement, A4-Booklet, or US-Letter-Booklet"
 				papers=(${2:l})
 				shift
 				;;
@@ -64,7 +64,7 @@ parse_arguments() {
 
 	[[ $format = (html|pdf|epub) ]] || fail "Unknown format: $format"
 	if (( $#papers == 1 )); then
-		[[ $format = pdf && $papers[1] = (a4|a5|us-letter|us-statement) ]] || fail "Use --paper A4, A5, US-Letter, or US-Statement with --format pdf"
+		[[ $format = pdf && $papers[1] = (a4|a5|us-letter|us-statement|a4-booklet|us-letter-booklet) ]] || fail "Use --paper A4, A5, US-Letter, US-Statement, A4-Booklet, or US-Letter-Booklet with --format pdf"
 	fi
 	[[ $mode = generate || ( $mode = dist && $format = html ) ]] || fail "Expected generate or dist"
 	directory=${directory:-stories}
@@ -171,7 +171,7 @@ write_epub() {
 	local -a options=() archive=()
 	mkdir -p "$tree"
 	if [[ -f $folder/cover.png ]]; then options+=(--epub-cover-image="$folder/cover.png"); fi
-	pandoc "$md" "${common[@]}" --to=epub3 --css=styles/ebook.css "${options[@]}" --output="$work/raw.epub"
+	pandoc "$md" "${common[@]}" --to=epub3 --split-level=2 --css=styles/ebook.css "${options[@]}" --output="$work/raw.epub"
 	if [[ $mode = dist || $format = epub ]]; then
 		mkdir -p "$site/$key/epub"
 		archive=("$site/$key/epub/$slug.epub")
@@ -181,15 +181,37 @@ write_epub() {
 
 # Pandoc writes temporary Typst files in its working directory.
 write_pdfs() (
+	local booklet=$PWD/templates/booklet.typ
 	local paper pdf_dir=$generated/$key/pdf template=$PWD/templates/story.typst
 	cd "$work"
 	mkdir -p "$pdf_dir"
 	for paper in "${papers[@]}"; do
+		if [[ $paper = *-booklet ]]; then
+			write_booklet "${paper%-booklet}" "$pdf_dir/$slug-$paper.pdf"
+			continue
+		fi
 		pandoc "$md" "${common[@]}" --template="$template" --pdf-engine=typst \
 			--pdf-engine-opt="--input=paper=$paper" --output="$pdf_dir/$slug-$paper.pdf"
 	done
 	if [[ $mode = dist || $format = pdf ]]; then cp -R "$pdf_dir" "$site/$key/pdf"; fi
 )
+
+# Lay out the story at the folded size before pairing pages on each sheet.
+write_booklet() {
+	local sheet=$1 output=$2 count
+	local -a options=(--input="sheet=$sheet")
+	local dir=$work/$key/$sheet
+	mkdir -p "$dir"
+	cp "$booklet" "${booklet:h}/qr-code.svg" "$dir/"
+	if [[ -f $folder/cover.png ]]; then
+		cp "$folder/cover.png" "$dir/cover.png"
+		options+=(--input=cover=cover.png)
+	fi
+	pandoc "$md" "${common[@]}" --to=typst --template="$template" --output="$dir/body.typ"
+	typst compile "${options[@]}" "$dir/body.typ" "$dir/body.pdf"
+	count=$(typst eval "${options[@]}" --in "$dir/body.typ" 'query(<story-pages>).first().value')
+	typst compile "${options[@]}" --input="pages=$count" --input="book=$BOOK" "$dir/booklet.typ" "$output"
+}
 
 write_catalog() {
 	pandoc --from=markdown --to=html5 --wrap=none --template=templates/index.html \

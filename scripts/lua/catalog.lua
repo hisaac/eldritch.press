@@ -1,8 +1,13 @@
 -- Build a template context from the validated books selected for this run.
 function Meta()
-	local books = {}
+	local books, numbers = {}, {}
 	for line in io.lines(os.getenv("CATALOG")) do
-		table.insert(books, pandoc.json.decode(line))
+		local book = pandoc.json.decode(line)
+		if book.catalog then
+			assert(not numbers[book.catalog], "Duplicate catalog number: " .. book.catalog)
+			numbers[book.catalog] = true
+		end
+		table.insert(books, book)
 	end
 	table.sort(books, function(a, b)
 		if a.author ~= b.author then

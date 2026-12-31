@@ -2,11 +2,24 @@
 	font-weight: bold;
 }
 
+.imprint {
+	text-align: center;
+}
+
+.imprint .ornament {
+	margin-block: 1em;
+	font-size: 1.25em;
+}
+
+/* Keep Pandoc's navigation headings, but show the title only on the title page. */
+#story > h1:first-child,
+#story-title,
 h1.story-section {
 	display: none;
 }
 
 #story p,
+section.level2 p,
 section.story-section p {
 	margin-top: 0;
 	margin-bottom: 0;
@@ -14,8 +27,13 @@ section.story-section p {
 }
 
 #story p + p,
+section.level2 p + p,
 section.story-section p + p {
 	text-indent: 1.5em;
+}
+
+[data-align="right"] {
+	text-align: right;
 }
 
 .scene-break {
