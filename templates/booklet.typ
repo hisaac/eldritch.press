@@ -6,6 +6,44 @@
 
 // Reserve the cover, its reverse, and at least one blank back page.
 #let total = 4 * calc.ceil((pages + 3) / 4)
+#let colophon(book) = {
+	let (year, month) = book.edition.split("-").map(int)
+	let edition = datetime(year: year, month: month, day: 1)
+	place(center + bottom, dy: -0.8in, block(width: 72%)[
+		#set align(center)
+		#set text(size: 10pt)
+		#text(15pt, weight: "bold")[Eldritch Press] \
+		#text(tracking: 0.1em, book.catalog)
+
+		#text(14pt)[❦]
+
+		#emph(book.title) was first published
+		#if "publication" in book {
+			[\ in the #book.issue #book.published issue of #emph(book.publication).]
+		} else {
+			[in #book.published.]
+		}
+
+		This edition published by Eldritch Press \
+		in #edition.display("[month repr:long] [year]").
+
+		#if "source_url" in book {
+			[Text source \
+			#text(9pt, ligatures: false, link(book.source_url, book.source_url.replace(regex("^https?://"), "")))]
+		}
+
+		Converted from Markdown with Pandoc \
+		and typeset in 12-point Libertinus Serif with Typst.
+
+		#text(14pt)[❦]
+
+		Eldritch Press is an independent project by Isaac Halvorson dedicated to making literature in the public domain freely available in beautiful, accessible editions.
+
+		#image("qr-code.svg", width: 22mm, alt: "QR code for https://eldritch.press/")
+		#link("https://eldritch.press/")[eldritch.press]
+	])
+}
+
 #let panel(n) = box(width: 50%, height: 100%)[
 	#metadata(n) <panel>
 	#if n == 1 {
@@ -19,6 +57,8 @@
 				#text(14pt, book.author)
 			])
 		}
+	} else if n == 2 and "catalog" in book {
+		[#colophon(book) <colophon>]
 	} else if n >= 3 and n <= pages + 2 {
 		image("body.pdf", page: n - 2, width: 100%, height: 100%)
 	}

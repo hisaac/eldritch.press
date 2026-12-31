@@ -8,7 +8,7 @@ main() {
 	local mode directory='' format=html library selected metadata generated site
 	local -a papers books keys
 	local -x CATALOG
-	local -x SOURCE_DATE_EPOCH=1795046400  # Fixed EPUB edition date, 2026-11-19 UTC.
+	local -x SOURCE_DATE_EPOCH=1798675200  # Reproducible EPUB revision timestamp, 2026-12-31 UTC.
 
 	parse_arguments "$@"
 	resolve_library "$directory"
@@ -202,7 +202,7 @@ write_booklet() {
 	local -a options=(--input="sheet=$sheet")
 	local dir=$work/$key/$sheet
 	mkdir -p "$dir"
-	cp "$booklet" "$dir/booklet.typ"
+	cp "$booklet" "${booklet:h}/qr-code.svg" "$dir/"
 	if [[ -f $folder/cover.png ]]; then
 		cp "$folder/cover.png" "$dir/cover.png"
 		options+=(--input=cover=cover.png)

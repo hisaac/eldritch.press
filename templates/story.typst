@@ -8,10 +8,13 @@
 	margin: if booklet { (x: 17mm, top: 17mm - 12pt, bottom: 17mm + 12pt) } else { 17mm },
 	footer-descent: if booklet { 5.1mm } else { 30% },
 	footer: context {
-		if counter(page).get() == counter(page).final() {
+		let number = counter(page).get()
+		if number == counter(page).final() {
 			place(right, link("https://eldritch.press/")[Eldritch Press])
 		}
-		align(center, counter(page).display("1"))
+		if not booklet or number.first() > 1 {
+			align(center, counter(page).display("1"))
+		}
 	},
 )
 #set text(lang: $lang-literal$, size: if booklet { 12pt } else { 11pt })
@@ -26,12 +29,20 @@
 	#align(center, text("∗ ∗ ∗"))
 ]
 #set document(title: [$title$], author: $author-literal$, date: none)
-#if booklet {
-	context [#metadata(counter(page).final().first()) <story-pages>]
-}
-#align(center)[
+#let title = [
 	#text(size: if booklet { 18pt } else { 17pt }, weight: "bold")[$title$] \
 	#text(weight: "bold")[by #text($author-literal$)]
 ]
+#if booklet {
+	context [#metadata(counter(page).final().first()) <story-pages>]
+	// Offset the asymmetric print margins to center on the folded page.
+	align(center + horizon, move(dy: 12pt, block(width: 80%)[
+		#set par(justify: false)
+		#title
+	]))
+	pagebreak()
+} else {
+	align(center, title)
+}
 
 $body$

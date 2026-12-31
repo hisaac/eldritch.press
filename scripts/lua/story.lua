@@ -84,15 +84,45 @@ function Pandoc(doc)
 	})
 	assert(type(book.published) == "number" and math.tointeger(book.published), "published must be an integer year")
 
+	if book.publication ~= nil or book.issue ~= nil then
+		required(book.publication, "publication")
+		required(book.issue, "issue")
+	end
+	if book.source_url ~= nil then
+		assert(
+			type(book.source_url) == "string" and book.source_url:match("^https?://[^/%s]+%S*$"),
+			"Expected an HTTP or HTTPS source_url"
+		)
+	end
+	if book.catalog ~= nil or book.edition ~= nil then
+		assert(type(book.catalog) == "string" and book.catalog:match("^EP%-%d%d%d$"), "Expected catalog EP-nnn")
+		local month = type(book.edition) == "string" and book.edition:match("^%d%d%d%d%-(%d%d)$")
+		assert(month and tonumber(month) >= 1 and tonumber(month) <= 12, "Expected edition YYYY-MM")
+	end
+
 	if FORMAT == "typst" then
 		doc.meta["lang-literal"] = pandoc.MetaInlines({ pandoc.RawInline("typst", pandoc.json.encode(lang)) })
 		doc.meta["author-literal"] = pandoc.MetaInlines({ pandoc.RawInline("typst", pandoc.json.encode(book.author)) })
 	elseif FORMAT == "epub3" then
 		doc.meta.identifier = "https://eldritch.press/" .. book.key .. "/"
 		local front = pandoc.Blocks({
-			pandoc.Header(1, "About this edition", pandoc.Attr("editorial", {}, { ["epub:type"] = "frontmatter" })),
-			pandoc.Para("Originally published in " .. math.tointeger(book.published) .. "."),
+			pandoc.Header(
+				1,
+				book.catalog and "Imprint" or "About this edition",
+				pandoc.Attr("editorial", {}, { ["epub:type"] = "frontmatter" })
+			),
 		})
+		if book.catalog then
+			doc.meta.publisher = "Eldritch Press"
+			doc.meta.date = book.edition
+			doc.meta.identifier = pandoc.MetaList({ doc.meta.identifier, book.catalog })
+			if book.source_url then
+				doc.meta.source = book.source_url
+			end
+			front:insert(dofile("scripts/lua/imprint.lua").front(book))
+		else
+			front:insert(pandoc.Para("Originally published in " .. math.tointeger(book.published) .. "."))
+		end
 		local notes = pandoc.path.directory(PANDOC_STATE.input_files[1]) .. "/editorial.md"
 		if pandoc.path.exists(notes) then
 			front:extend(pandoc.read(pandoc.system.read_file(notes), "markdown").blocks)

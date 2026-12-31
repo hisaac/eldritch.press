@@ -74,7 +74,7 @@ US Statement (Half Letter) measures 5.5 × 8.5 inches. Omit `--paper` to compile
 
 Choose the booklet for the paper in your printer. Each landscape PDF page contains a pair of pages already arranged for folding. Print at **100%** in landscape, **double-sided with short-edge binding**, one PDF page per side. Leave booklet mode and scaling off. Keep blank sides, then fold the stack down the middle with the cover facing out.
 
-The booklets use 12 pt text and a blank inside front cover. Typst fits `cover.png` inside a half-inch margin or uses the title and author when artwork is absent. The story starts on the right. Blank pages at the end complete the last sheet and leave the back cover empty.
+The booklets use 12 pt text. Cataloged editions have an imprint inside the front cover with publication history, source credit, and production details. Typst fits `cover.png` inside a half-inch margin or uses the title and author when artwork is absent. The right-hand title page centers the title and author. The story starts on the following page. Blank pages at the end complete the last sheet and leave the back cover empty.
 
 ## Editing stories
 
@@ -84,8 +84,21 @@ Each library contains `source/<author>/<story>/<story>.md` and an adjacent `book
 title: The Tomb
 author: H. P. Lovecraft
 published: 1922
+publication: The Vagrant
+issue: March
+source_url: https://www.hplovecraft.com/writings/texts/fiction/t.aspx
+catalog: EP-003
+edition: "2026-11"
 language: en
 ```
+
+Use `published` for the original year. Add `publication` and `issue` together for the magazine and issue month or range (for example, `July–August`). Without them the imprint gives just the year. The optional `source_url` links to the text used to prepare the edition. Omit it when the source is unknown.
+
+Assign each Eldritch Press story a permanent `catalog` number in release order, starting at `EP-001`. Keep it when revising the story. Set `edition` to the month this edition was prepared (`"YYYY-MM"`). Rebuilding does not change that date. Omit both fields for uncataloged stories to leave the inside front cover blank.
+
+Cataloged EPUBs open in the order cover, imprint, title page, then story. “Imprint” appears in navigation only. Pandoc’s default title page shows the title, author, publisher, and edition month. Any `editorial.md` notes follow the imprint text. Readers that honor the start-of-story landmark can skip the front matter. The story URL remains the primary identifier and the catalog number is a second identifier. The package records the edition month in `dc:date`, the original issue as a `dc:source` with a `dcterms:issued` date, and the transcription URL as a separate source. Single English month names give month precision. Combined or seasonal issues keep their full wording in the citation and use year precision for the date.
+
+The EPUB revision time (`dcterms:modified`) comes from the fixed UTC `SOURCE_DATE_EPOCH` in `scripts/publish.zsh`. Advance it when releasing a revised build so repeat builds of the same revision stay reproducible.
 
 Language defaults to English. Add `cover.png` for the EPUB and booklet covers and `editorial.md` for additional EPUB front matter. The standalone HTML file at `html/<story>.html` contains the title, byline, prose, and inline CSS. Standalone HTML and reading PDFs end with a link to the Eldritch Press home page.
 
@@ -117,7 +130,7 @@ The next section begins here.
 
 Both markers display as ∗ ∗ ∗ in all editions. In the EPUB, each `chapter-break` starts a separate file. The table of contents labels the unnamed sections “Section 1”, “Section 2”, and so on.
 
-For visible chapters, use `# The Crossing` or `## I.` without an extra break marker. Pandoc’s `--split-level=2` starts a new EPUB file at each H1 and H2. Numbered H2 headings nest under the story title in the table of contents. If the story opens with an H2, the title gets its own page. H3 and deeper headings stay in the same file.
+For visible chapters, use `# The Crossing` or `## I.` without an extra break marker. Pandoc’s `--split-level=2` starts a new EPUB file at each H1 and H2. Numbered H2 headings nest under the story title in the table of contents. If the story opens with an H2, the story title and “Start of story” both link directly to the first chapter. H3 and deeper headings stay in the same file.
 
 ## Private books
 
@@ -134,5 +147,5 @@ git -C private status
 ## Publishing code
 
 - `scripts/publish.zsh` discovers stories, stages output, runs Pandoc and Prettier, and installs completed publications.
-- `scripts/lua/story.lua` gives Pandoc validated book metadata and adds the EPUB front matter. `scripts/lua/epub.lua` adds the reading landmark and extracts the exact archive contents for review. `scripts/lua/catalog.lua` groups the selected stories by author.
+- `scripts/lua/story.lua` gives Pandoc validated book metadata and adds the EPUB front matter. `scripts/lua/imprint.lua` formats the EPUB imprint and publication metadata. `scripts/lua/epub.lua` adds the reading landmark and extracts the exact archive contents for review. `scripts/lua/catalog.lua` groups the selected stories by author.
 - `templates/` contains the Pandoc templates and Prettier settings. `styles/` contains the web, standalone, and EPUB stylesheets.

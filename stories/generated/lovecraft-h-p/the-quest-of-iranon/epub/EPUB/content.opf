@@ -2,13 +2,18 @@
 <package version="3.0" xmlns="http://www.idpf.org/2007/opf" xml:lang="en" unique-identifier="epub-id-1" prefix="ibooks: http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:opf="http://www.idpf.org/2007/opf">
     <dc:identifier id="epub-id-1">https://eldritch.press/lovecraft-h-p/the-quest-of-iranon/</dc:identifier>
+    <dc:identifier id="epub-id-2">EP-002</dc:identifier>
     <dc:title id="epub-title-1">The Quest of Iranon</dc:title>
-    <dc:date id="epub-date">2026-11-19T00:00:00Z</dc:date>
+    <dc:date id="epub-date">2026-11</dc:date>
     <dc:language>en</dc:language>
     <dc:creator id="epub-creator-1">H. P. Lovecraft</dc:creator>
     <meta refines="#epub-creator-1" property="role" scheme="marc:relators">aut</meta>
+    <dc:publisher>Eldritch Press</dc:publisher>
+    <dc:source id="original">The Galleon, July–August 1935</dc:source>
+    <meta refines="#original" property="dcterms:issued">1935</meta>
+    <dc:source>https://www.hplovecraft.com/writings/texts/fiction/qi.aspx</dc:source>
     <meta name="cover" content="file0_png" />
-    <meta property="dcterms:modified">2026-11-19T00:00:00Z</meta>
+    <meta property="dcterms:modified">2026-12-31T00:00:00Z</meta>
     <meta property="schema:accessMode">textual</meta>
     <meta property="schema:accessModeSufficient">textual</meta>
     <meta property="schema:accessibilityFeature">alternativeText</meta>
@@ -29,8 +34,8 @@
   </manifest>
   <spine toc="ncx">
     <itemref idref="cover_xhtml" />
-    <itemref idref="title_page_xhtml" linear="yes" />
     <itemref idref="ch001_xhtml" />
+    <itemref idref="title_page_xhtml" linear="yes" />
     <itemref idref="ch002_xhtml" />
   </spine>
   <guide>
