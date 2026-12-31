@@ -1,6 +1,12 @@
+#let sheet = sys.inputs.at("sheet", default: none)
+#let booklet = sheet != none
 #set page(
 	paper: sys.inputs.at("paper", default: "a5"),
-	margin: 17mm,
+	..if booklet {
+		if sheet == "a4" { (width: 148.5mm, height: 210mm) } else { (width: 5.5in, height: 8.5in) }
+	} else { (:) },
+	margin: if booklet { (x: 17mm, top: 17mm - 12pt, bottom: 17mm + 12pt) } else { 17mm },
+	footer-descent: if booklet { 5.1mm } else { 30% },
 	footer: context {
 		if counter(page).get() == counter(page).final() {
 			place(right, link("https://eldritch.press/")[Eldritch Press])
@@ -8,14 +14,23 @@
 		align(center, counter(page).display("1"))
 	},
 )
-#set text(lang: $lang-literal$, size: 11pt)
-#set par(justify: true, first-line-indent: 1.5em)
+#set text(lang: $lang-literal$, size: if booklet { 12pt } else { 11pt })
+#set block(spacing: 1.2em)
+#set par(justify: true, first-line-indent: 1.5em, spacing: 0.65em)
+#show heading.where(level: 2): it => {
+	pagebreak(weak: true)
+	align(center, it)
+	v(1em)
+}
 #let scene-break() = block(width: 100%, spacing: 1.5em, sticky: true)[
 	#align(center, text("∗ ∗ ∗"))
 ]
 #set document(title: [$title$], author: $author-literal$, date: none)
+#if booklet {
+	context [#metadata(counter(page).final().first()) <story-pages>]
+}
 #align(center)[
-	#text(size: 17pt, weight: "bold")[$title$] \
+	#text(size: if booklet { 18pt } else { 17pt }, weight: "bold")[$title$] \
 	#text(weight: "bold")[by #text($author-literal$)]
 ]
 

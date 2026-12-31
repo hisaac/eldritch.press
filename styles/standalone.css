@@ -22,6 +22,10 @@ main p + p {
 	text-indent: 1.5em;
 }
 
+[data-align="right"] {
+	text-align: right;
+}
+
 .scene-break {
 	margin: 1.5em 0;
 	text-align: center;

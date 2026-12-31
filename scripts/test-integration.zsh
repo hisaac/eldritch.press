@@ -23,8 +23,25 @@ published: 1910" > "$1/book.yaml"
 
 * * *
 
-Another scene.' > "$1/${1:t}.md"
+Another scene.
+
+> ::: {align="right"}
+> Yours truly,\
+> *A. Reader*
+> :::' > "$1/${1:t}.md"
 }
+
+# Check physical sheet sides, including a completely blank reverse for a short story.
+cp templates/booklet.typ "$tmp/"
+print -r -- '#for n in range(13) { [Page #n]; pagebreak(weak: true) }' > "$tmp/body.typ"
+typst compile "$tmp/body.typ" "$tmp/body.pdf"
+layout() {
+	typst eval --in "$tmp/booklet.typ" --input="sheet=$1" --input="pages=$2" \
+		'--input=book={"title":"Night","author":"Writer"}' \
+		'query(<panel>).map(p => (p.location().page(), p.value))'
+}
+[[ $(layout us-letter 13) = '[[1,16],[1,1],[2,2],[2,15],[3,14],[3,3],[4,4],[4,13],[5,12],[5,5],[6,6],[6,11],[7,10],[7,7],[8,8],[8,9]]' ]] || fail 'Letter booklet order'
+[[ $(layout a4 2) = '[[1,8],[1,1],[2,2],[2,7],[3,6],[3,3],[4,4],[4,5]]' ]] || fail 'A4 booklet padding'
 
 public="$tmp/test library"
 private=$tmp/private
@@ -48,7 +65,29 @@ Last scene.
 EOF
 story "$public/source/writer/apple" Apple
 story "$private/source/writer/night" Secret
+cat >> "$private/source/writer/night/night.md" <<'EOF'
+
+## I.
+
+First chapter.
+
+### A detail
+
+Still in the first chapter.
+
+## II.
+
+Second chapter.
+EOF
 print 'language: fr' >> "$folder/book.yaml"
+# H2 starts a page in print while H3 stays with the surrounding text.
+BOOK='{"title":"Secret","author":"Writer","published":1910}' \
+	pandoc "$private/source/writer/night/night.md" --from=markdown --to=typst \
+	--lua-filter=scripts/lua/story.lua --template=templates/story.typst --output="$tmp/story.typ"
+contains "$tmp/story.typ" '#block(width: 100%, breakable: false)'
+contains "$tmp/story.typ" '#set align(right)'
+pages=$(typst eval --in "$tmp/story.typ" 'query(heading).map(h => h.location().page())')
+[[ $pages = '[2,2,3]' ]] || fail "Unexpected heading pages: $pages"
 print 'An *edition* note.' > "$folder/editorial.md"
 "${publish[@]}" generate "$public"
 gen=$public/generated
@@ -56,7 +95,7 @@ dist=$public/.dist
 key=writer/night
 [[ ! -e $dist ]] || fail 'generate created a distribution'
 contains "$gen/$key/markdown/night.md" '**by Fictional Writer**'
-for paper in a4 a5 us-letter us-statement; do
+for paper in a4 a5 us-letter us-statement a4-booklet us-letter-booklet; do
 	contains "$gen/$key/web/index.html" "../pdf/night-$paper.pdf"
 	[[ -s $gen/$key/pdf/night-$paper.pdf ]] || fail "Missing $paper preview"
 done
@@ -73,6 +112,8 @@ for page in "$gen/$key/web/index.html" "$gen/$key/html/night.html"; do
 	[[ $(grep -Fc 'role="separator"' "$page") == 2 ]] || fail 'Expected both scene breaks'
 	[[ $(grep -Fc '∗ ∗ ∗' "$page") == 2 ]] || fail 'Expected only the two story dinkuses'
 	contains "$page" 'A named chapter'
+	contains "$page" '<div data-align="right">'
+	contains "$page" '<em>A. Reader</em>'
 done
 contains "$gen/$key/web/index.html" '<html lang="fr">'
 contains "$gen/writer/apple/web/index.html" '<html lang="en">'
@@ -125,17 +166,24 @@ archive=$dist/$key/epub/night.epub
 unzip -q "$archive" -d "$tmp/epub"
 diff -r "$gen/$key/epub" "$tmp/epub"
 [[ $(unzip -Z1 "$archive" | sed -n "1p") = mimetype ]] || fail 'EPUB mimetype must be first'
-for paper in a4 a5 us-letter us-statement; do
+for paper in a4 a5 us-letter us-statement a4-booklet us-letter-booklet; do
 	contains "$dist/$key/web/index.html" "../pdf/night-$paper.pdf"
 	cmp "$gen/$key/pdf/night-$paper.pdf" "$dist/$key/pdf/night-$paper.pdf"
 	[[ $(head -c 5 "$dist/$key/pdf/night-$paper.pdf") = '%PDF-' ]] || fail 'Bad PDF'
 done
 
 epub=$tmp/epub/EPUB
+for css in "$gen/story.css" "$gen/$key/html/night.html" "$epub/styles/stylesheet1.css"; do
+	contains "$css" '[data-align="right"]'
+	contains "$css" 'text-align: right;'
+done
+contains "$epub/text/ch002.xhtml" '<div data-align="right">'
+contains "$epub/text/ch002.xhtml" '<em>A. Reader</em>'
 contains "$epub/nav.xhtml" 'ch002.xhtml#story">Section 1</a>'
 contains "$epub/nav.xhtml" 'ch003.xhtml#story-2">Section 2</a>'
 contains "$epub/nav.xhtml" 'A named chapter</a>'
 contains "$epub/toc.ncx" '<text>Section 2</text>'
+contains "$epub/text/ch002.xhtml" 'id="story-title"'
 contains "$epub/text/ch002.xhtml" 'Another scene.'
 contains "$epub/text/ch003.xhtml" '∗ ∗ ∗'
 contains "$epub/text/ch003.xhtml" 'Second section.'
@@ -145,6 +193,13 @@ contains "$epub/text/ch004.xhtml" 'Last scene.'
 cp -R "$dist" "$tmp/downloads"
 "${publish[@]}" dist "$private"
 contains "$private/.dist/index.html" Secret
+chapters=$private/generated/$key/epub/EPUB
+contains "$chapters/nav.xhtml" 'ch002.xhtml#story">Secret</a><ol'
+contains "$chapters/nav.xhtml" 'ch003.xhtml#i.">I.</a>'
+contains "$chapters/nav.xhtml" 'ch004.xhtml#ii.">II.</a>'
+contains "$chapters/text/ch003.xhtml" 'First chapter.'
+contains "$chapters/text/ch003.xhtml" 'Still in the first chapter.'
+contains "$chapters/text/ch004.xhtml" 'Second chapter.'
 if grep -Fq 'in the public domain' "$private/.dist/$key/web/index.html"; then fail 'Private story marked public domain'; fi
 reject "${publish[@]}" dist "$folder"
 reject "${publish[@]}" generate "$gen"
@@ -186,6 +241,12 @@ rm "$dist/$key/pdf/night-us-letter.pdf"
 rm "$dist/$key/pdf/night-us-statement.pdf"
 "${publish[@]}" generate "$folder" --format pdf --paper US-Statement
 [[ -s $dist/$key/pdf/night-us-statement.pdf ]] || fail 'Missing US Statement PDF'
+for paper in A4-Booklet US-Letter-Booklet; do
+	file=$key/pdf/night-${paper:l}.pdf
+	rm "$dist/$file"
+	"${publish[@]}" generate "$folder" --format pdf --paper "$paper"
+	cmp "$gen/$file" "$dist/$file"
+done
 cmp "$dist/$key/pdf/night-a4.pdf" "$tmp/downloads/$key/pdf/night-a4.pdf"
 "${publish[@]}" generate "$folder"
 [[ ! -e $gen/writer/apple ]] || fail 'Stale preview'

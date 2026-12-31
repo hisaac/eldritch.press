@@ -2,7 +2,7 @@
 
 A little repo where I'm converting H.P. Lovecraft stories in the public domain to Markdown syntax.
 
-Mise runs the Zsh publishing scripts. Pandoc reads each story as Markdown and writes the web page, standalone HTML download, EPUB, and four PDF sizes. Typst is Pandoc’s PDF engine. Each publication contains one story.
+Mise runs the Zsh publishing scripts. Pandoc reads each story as Markdown and writes the web page, standalone HTML download, EPUB, four reading PDFs, and two printable booklet PDFs. Typst is Pandoc’s PDF engine. Each publication contains one story.
 
 ## Getting started
 
@@ -22,7 +22,7 @@ Mise supplies Pandoc, Typst, yq, Node, and Prettier. Open `stories/.dist/index.h
 | Command | Result |
 | --- | --- |
 | `mise run generate` | Refresh the catalog, web pages, HTML and Markdown downloads, unpacked EPUBs, and PDFs in `stories/generated/`. |
-| `mise run dist` | Refresh those same files and build the complete site, packaged EPUBs, and A4, A5, US Letter, and US Statement PDFs in `stories/.dist/`. |
+| `mise run dist` | Refresh those same files and build the complete site, packaged EPUBs, and A4, A5, US Letter, and US Statement PDFs plus A4 and US Letter booklets in `stories/.dist/`. |
 | `mise run open` | Open the existing `stories/.dist/index.html` in the default browser without rebuilding. |
 | `mise run import-html story.html` | Print a Pandoc Markdown draft to stdout. |
 | `mise run test` | Run both test suites. |
@@ -50,7 +50,7 @@ Each story in `stories/generated/<author>/<story>/` has five format directories:
 | Directory | Contents |
 | --- | --- |
 | `epub/` | Unpacked EPUB sources |
-| `pdf/` | Git-ignored PDFs named `<story>-a4.pdf`, `<story>-a5.pdf`, `<story>-us-letter.pdf`, and `<story>-us-statement.pdf` |
+| `pdf/` | Git-ignored PDFs named `<story>-a4.pdf`, `<story>-a5.pdf`, `<story>-us-letter.pdf`, `<story>-us-statement.pdf`, `<story>-a4-booklet.pdf`, and `<story>-us-letter-booklet.pdf` |
 | `markdown/` | CommonMark download, `<story>.md` |
 | `web/` | Story page, `index.html` |
 | `html/` | Standalone HTML download, `<story>.html` |
@@ -64,9 +64,17 @@ mise run generate stories/source/lovecraft-h-p/the-tomb --format epub
 mise run generate stories/source/lovecraft-h-p/the-tomb --format pdf --paper A5
 mise run generate stories/source/lovecraft-h-p/the-tomb --format pdf --paper US-Letter
 mise run generate stories/source/lovecraft-h-p/the-tomb --format pdf --paper US-Statement
+mise run generate stories/source/lovecraft-h-p/the-tomb --format pdf --paper A4-Booklet
+mise run generate stories/source/lovecraft-h-p/the-tomb --format pdf --paper US-Letter-Booklet
 ```
 
-US Statement (Half Letter) measures 5.5 × 8.5 inches. Omit `--paper` to compile all four sizes. The EPUB command also refreshes the book’s unpacked review files. PDF production goes straight through Pandoc’s Typst engine, so there is no tracked intermediate `story.typ`.
+US Statement (Half Letter) measures 5.5 × 8.5 inches. Omit `--paper` to compile all six PDFs. The EPUB command also refreshes the book’s unpacked review files. Pandoc and Typst keep intermediate files in the temporary build directory.
+
+### Printing a booklet
+
+Choose the booklet for the paper in your printer. Each landscape PDF page contains a pair of pages already arranged for folding. Print at **100%** in landscape, **double-sided with short-edge binding**, one PDF page per side. Leave booklet mode and scaling off. Keep blank sides, then fold the stack down the middle with the cover facing out.
+
+The booklets use 12 pt text and a blank inside front cover. Typst fits `cover.png` inside a half-inch margin or uses the title and author when artwork is absent. The story starts on the right. Blank pages at the end complete the last sheet and leave the back cover empty.
 
 ## Editing stories
 
@@ -79,7 +87,7 @@ published: 1922
 language: en
 ```
 
-Language defaults to English. Add `cover.png` for the EPUB cover and `editorial.md` for additional EPUB front matter. The standalone HTML file at `html/<story>.html` contains the title, byline, prose, and inline CSS. Standalone HTML and PDF editions end with a link to the Eldritch Press home page.
+Language defaults to English. Add `cover.png` for the EPUB and booklet covers and `editorial.md` for additional EPUB front matter. The standalone HTML file at `html/<story>.html` contains the title, byline, prose, and inline CSS. Standalone HTML and reading PDFs end with a link to the Eldritch Press home page.
 
 Edit `templates/story.md` to change the layout of Markdown downloads. Pandoc fills in `$title$` and `$author$` from `book.yaml` and converts the story from Pandoc Markdown to CommonMark at `$body$`. Verse uses hard line breaks, and scene and chapter breaks become thematic breaks. The template ends with a link to the Eldritch Press home page.
 
@@ -107,7 +115,9 @@ The previous section ends here.
 The next section begins here.
 ```
 
-Both markers display as ∗ ∗ ∗ in all editions. In the EPUB, each `chapter-break` starts a separate file. The table of contents labels the unnamed sections “Section 1”, “Section 2”, and so on. Use a level-one heading such as `# The Crossing` for a visible, named chapter.
+Both markers display as ∗ ∗ ∗ in all editions. In the EPUB, each `chapter-break` starts a separate file. The table of contents labels the unnamed sections “Section 1”, “Section 2”, and so on.
+
+For visible chapters, use `# The Crossing` or `## I.` without an extra break marker. Pandoc’s `--split-level=2` starts a new EPUB file at each H1 and H2. Numbered H2 headings nest under the story title in the table of contents. If the story opens with an H2, the title gets its own page. H3 and deeper headings stay in the same file.
 
 ## Private books
 

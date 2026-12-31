@@ -13,11 +13,26 @@ function HorizontalRule()
 	end
 end
 
+function Div(block)
+	if FORMAT == "typst" and block.attributes.align == "right" then
+		local content = block.content
+		content:insert(
+			1,
+			pandoc.RawBlock(
+				"typst",
+				"#block(width: 100%, breakable: false)[\n#set align(right)\n#set par(justify: false)"
+			)
+		)
+		content:insert(pandoc.RawBlock("typst", "]"))
+		return content
+	end
+end
+
 local function chapter_break(block)
 	return block.t == "Div" and block.classes:includes("chapter-break") and #block.content == 0
 end
 
--- Pandoc splits EPUBs at level-one headings and uses their text in both
+-- Pandoc splits EPUBs at level-one and level-two headings and uses their text in both
 -- navigation documents. Keep the generated labels out of the reading text.
 local function section_heading(number)
 	local id = number == 1 and "story" or "story-" .. number
@@ -42,7 +57,8 @@ local function story_blocks(blocks, title)
 		if section == 1 then
 			result:insert(1, pandoc.Header(1, title, pandoc.Attr("story")))
 		else
-			result:insert(1, pandoc.Header(2, title, pandoc.Attr("story-title", { "unlisted" })))
+			-- Keep the display title inside Section 1 without starting another chapter.
+			result:insert(1, pandoc.Div(pandoc.Plain(title), pandoc.Attr("story-title")))
 			result:insert(1, section_heading(1))
 		end
 	end

@@ -162,6 +162,10 @@ main p + p {
 	text-indent: 1.5em;
 }
 
+[data-align="right"] {
+	text-align: right;
+}
+
 @media screen {
 	main:not(.catalog) {
 		font-family:
